@@ -1,6 +1,6 @@
 [project]
 name = "seismiq-client"
-version = "0.0.0"
+dynamic = ["version"]
 description = "Client library for interacting with the seismiq sensor fleet."
 authors = [{ name = "SeismiQ", email = "info@seismiq.net" }]
 requires-python = ">=3.10"
@@ -43,10 +43,10 @@ include = ["seismiq_client"]
 [tool.hatch.build.targets.wheel]
 include = ["seismiq_client"]
 
-[tool.poetry-dynamic-versioning]
-enable = true
-vcs = "git"
-style = "semver"
+# The version comes from the latest git tag (v1.2.0 -> 1.2.0). Between tags
+# it is a dev version such as 1.2.1.dev3+g1a2b3c4.
+[tool.hatch.version]
+source = "vcs"
 
 [tool.pytest.ini_options]
 log_cli = "True"
@@ -124,5 +124,5 @@ convention = "google"
 docstring-code-format = true
 
 [build-system]
-requires = ["poetry-core>=1.0.0", "poetry-dynamic-versioning"]
-build-backend = "poetry_dynamic_versioning.backend"
+requires = ["hatchling>=1.27", "hatch-vcs>=0.4"]
+build-backend = "hatchling.build"

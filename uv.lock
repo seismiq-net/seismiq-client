@@ -2626,7 +2626,6 @@ wheels = [
 
 [[package]]
 name = "seismiq-client"
-version = "0.0.0"
 source = { editable = "." }
 dependencies = [
     { name = "aiohttp" },

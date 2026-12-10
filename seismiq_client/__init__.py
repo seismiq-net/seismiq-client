@@ -13,11 +13,11 @@ from typing import Any, Callable, TypeVar
 import requests
 from pydantic import ValidationError
 
-from quakesaver_client.errors import CorruptedDataError
-from quakesaver_client.models.cloud_sensor import CloudSensor
-from quakesaver_client.models.local_sensor import LocalSensor  # noqa
-from quakesaver_client.models.token import Token
-from quakesaver_client.util import handle_response
+from seismiq_client.errors import CorruptedDataError
+from seismiq_client.models.cloud_sensor import CloudSensor
+from seismiq_client.models.local_sensor import LocalSensor  # noqa
+from seismiq_client.models.token import Token
+from seismiq_client.util import handle_response
 
 DecoratedFunction = TypeVar("DecoratedFunction", bound=Callable[..., Any])
 

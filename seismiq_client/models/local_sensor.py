@@ -12,22 +12,22 @@ import requests
 from obspy import Stream, read
 from pydantic import Extra
 
-from quakesaver_client.client_websocket import WebsocketHandler
-from quakesaver_client.fdsnws import FDSNWSDataselectQuery
-from quakesaver_client.fdsnws import dataselect as fdsnws_dataselect
-from quakesaver_client.models.data_product_query import (
+from seismiq_client.client_websocket import WebsocketHandler
+from seismiq_client.fdsnws import FDSNWSDataselectQuery
+from seismiq_client.fdsnws import dataselect as fdsnws_dataselect
+from seismiq_client.models.data_product_query import (
     DataProductQuery,
     EventRecordQueryResult,
     HVSpectraQueryResult,
     NoiseAutocorrelationQueryResult,
 )
-from quakesaver_client.models.measurement import (
+from seismiq_client.models.measurement import (
     MeasurementQuery,
     MeasurementQueryFull,
     MeasurementResult,
 )
-from quakesaver_client.models.sensor_state import SensorState
-from quakesaver_client.types import StationDetailLevel
+from seismiq_client.models.sensor_state import SensorState
+from seismiq_client.types import StationDetailLevel
 
 # A sensor on the local network only serves its own state and raw waveforms.
 # Everything derived from them is computed by the backend.

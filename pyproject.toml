@@ -1,5 +1,5 @@
 [project]
-name = "quakesaver-client"
+name = "seismiq-client"
 version = "0.0.0"
 description = "Client library for interacting with the seismiq sensor fleet."
 authors = [{ name = "SeismiQ", email = "info@seismiq.net" }]
@@ -21,7 +21,7 @@ Repository = "https://github.com/seismiq-net/seismiq-client"
 Documentation = "https://seismiq-net.github.io/seismiq-client/"
 
 [project.scripts]
-qs-client = "quakesaver_client.cli:cli"
+qs-client = "seismiq_client.cli:cli"
 
 [dependency-groups]
 dev = [
@@ -38,10 +38,10 @@ dev = [
 ]
 
 [tool.hatch.build.targets.sdist]
-include = ["quakesaver_client"]
+include = ["seismiq_client"]
 
 [tool.hatch.build.targets.wheel]
-include = ["quakesaver_client"]
+include = ["seismiq_client"]
 
 [tool.poetry-dynamic-versioning]
 enable = true
@@ -56,7 +56,7 @@ asyncio_mode = "auto"
 [tool.vulture]
 make_whitelist = true
 min_confidence = 70
-paths = ["quakesaver_client"]
+paths = ["seismiq_client"]
 sort_by_size = true
 verbose = false
 ignore_names = ["cls"]
@@ -98,14 +98,14 @@ ignore = [
 
 [tool.ruff.lint.per-file-ignores]
 # due to autogeneration
-"quakesaver_client/models/data_products.py" = [
+"seismiq_client/models/data_products.py" = [
     "D100",
     "D101",
     "D106",
     "F722",
     "F821",
 ]
-"quakesaver_client/models/sensor_state.py" = [
+"seismiq_client/models/sensor_state.py" = [
     "D100",
     "D101",
     "D106",

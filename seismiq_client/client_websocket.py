@@ -15,7 +15,7 @@ import numpy as np
 from obspy import Stream, Trace, UTCDateTime
 from obspy.core import Stats
 
-from quakesaver_client.models.data_products import DataUnit
+from seismiq_client.models.data_products import DataUnit
 
 from .models.data_products import TraceModel as TraceModelBase
 from .models.websocket import WebSocketPayload, WebSocketRequest

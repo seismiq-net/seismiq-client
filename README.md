@@ -1,7 +1,7 @@
 # SeismiQ Client
 
-[![PyPI](https://img.shields.io/pypi/v/quakesaver-client)](https://pypi.org/project/quakesaver-client)
-![PyPI - Python Version](https://img.shields.io/pypi/pyversions/quakesaver-client)
+[![PyPI](https://img.shields.io/pypi/v/seismiq-client)](https://pypi.org/project/seismiq-client)
+![PyPI - Python Version](https://img.shields.io/pypi/pyversions/seismiq-client)
 [![Test](https://github.com/seismiq-net/seismiq-client/actions/workflows/test.yml/badge.svg)](https://github.com/seismiq-net/seismiq-client/actions/workflows/test.yml)
 <a href="https://github.com/astral-sh/ruff"><img alt="Code style: ruff" src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json"></a>
 
@@ -16,7 +16,7 @@ You can find the documentation [here](https://seismiq-net.github.io/seismiq-clie
 `EMAIL` and `PASSWORD` correspond to the credentials you use to log in at [https://network.seismiq.net](https://network.seismiq.net).
 
 ```python
-from quakesaver_client import QSCloudClient
+from seismiq_client import QSCloudClient
 
 EMAIL = "user@yourorganisation.net"
 PASSWORD = "!verstrongpassword1"
@@ -31,7 +31,7 @@ Authenticate against the SeismiQ server and download raw, as well as processed d
 Please note, that for security reasons each login session is only valid for 15 minutes. The client renews the session automatically when it expires, so long-running scripts keep working; it re-authenticates with the credentials you passed in.
 
 ```python
-"""Example script for quakesaver_client usage."""
+"""Example script for seismiq_client usage."""
 
 import sys
 from datetime import datetime, timedelta
@@ -40,9 +40,9 @@ from pprint import pp
 import obspy
 from obspy import Stream
 
-from quakesaver_client import QSCloudClient
-from quakesaver_client.models.data_product_query import DataProductQuery
-from quakesaver_client.models.measurement import MeasurementQuery
+from seismiq_client import QSCloudClient
+from seismiq_client.models.data_product_query import DataProductQuery
+from seismiq_client.models.measurement import MeasurementQuery
 
 EMAIL = "user@yourorganisation.net"
 PASSWORD = "!verstrongpassword1"
@@ -144,7 +144,7 @@ backend, so query those through `QSCloudClient`.
 
 ```python
 import asyncio
-from quakesaver_client import LocalSensor
+from seismiq_client import LocalSensor
 
 
 async def run():
@@ -165,7 +165,7 @@ Download the latest 10 minutes from a local sensor and write that into a file:
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from quakesaver_client import LocalSensor
+from seismiq_client import LocalSensor
 
 sensor = LocalSensor.connect("qssensor.local")
 

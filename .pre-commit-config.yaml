@@ -48,5 +48,5 @@ repos:
             .*\.(jinja2|js)|
             uv\.lock|
             pydantic_schemas/.*|
-            quakesaver_client/models/(data_products|sensor_state)\.py
+            seismiq_client/models/(data_products|sensor_state)\.py
           )$

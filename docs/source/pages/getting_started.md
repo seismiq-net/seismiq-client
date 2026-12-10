@@ -5,7 +5,7 @@
 `EMAIL` and `PASSWORD` correspond to the credentials you use to log in at [https://network.seismiq.net](https://network.seismiq.net).
 
 ```python
-from quakesaver_client import QSCloudClient
+from seismiq_client import QSCloudClient
 
 EMAIL = "user@yourorganisation.net"
 PASSWORD = "!verstrongpassword1"
@@ -20,7 +20,7 @@ Authenticate against the SeismiQ server and download raw, as well as processed d
 Please note, that for security reasons each login session is only valid for 15 minutes. The client renews the session automatically when it expires, so long-running scripts keep working; it re-authenticates with the credentials you passed in.
 
 ```python
-"""Example script for quakesaver_client usage."""
+"""Example script for seismiq_client usage."""
 
 import sys
 from datetime import datetime, timedelta
@@ -29,9 +29,9 @@ from pprint import pp
 import obspy
 from obspy import Stream
 
-from quakesaver_client import QSCloudClient
-from quakesaver_client.models.data_product_query import DataProductQuery
-from quakesaver_client.models.measurement import MeasurementQuery
+from seismiq_client import QSCloudClient
+from seismiq_client.models.data_product_query import DataProductQuery
+from seismiq_client.models.measurement import MeasurementQuery
 
 EMAIL = "user@yourorganisation.net"
 PASSWORD = "!verstrongpassword1"

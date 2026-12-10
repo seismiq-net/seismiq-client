@@ -5,7 +5,7 @@
 		generate_models
 
 # general variables
-PROJ_SLUG = quakesaver_client
+PROJ_SLUG = seismiq_client
 
 clean:
 	rm -rf .pytest_cache
@@ -13,7 +13,7 @@ clean:
 	rm -rf docs/build
 	rm -rf docs/source/modules
 	rm -rf dist
-	rm -rf quakesaver_client.egg-info
+	rm -rf seismiq_client.egg-info
 	rm -rf htmlcov
 	rm -rf .coverage
 
@@ -53,5 +53,5 @@ generate_models:
 	rm pydantic_schemas/sensor_actions.schema.json || true
 	# can be deleted due to state includes config
 	rm pydantic_schemas/sensor_configs.schema.json || true
-	$(CODEGEN) --input pydantic_schemas/data_products.schema.json --output quakesaver_client/models/data_products.py
-	$(CODEGEN) --input pydantic_schemas/sensor_state.schema.json --output quakesaver_client/models/sensor_state.py
+	$(CODEGEN) --input pydantic_schemas/data_products.schema.json --output seismiq_client/models/data_products.py
+	$(CODEGEN) --input pydantic_schemas/sensor_state.schema.json --output seismiq_client/models/sensor_state.py

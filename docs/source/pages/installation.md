@@ -3,17 +3,17 @@
 ### pip
 
 ```shell
-pip install quakesaver-client
+pip install seismiq-client
 ```
 
 ### poetry
 
 ```shell
-poetry add quakesaver-client
+poetry add seismiq-client
 ```
 
 ### pipenv
 
 ```shell
-pipenv install quakesaver-client
+pipenv install seismiq-client
 ```

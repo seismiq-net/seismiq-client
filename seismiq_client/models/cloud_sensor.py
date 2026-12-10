@@ -10,27 +10,27 @@ from typing import TYPE_CHECKING, get_args
 import requests
 from pydantic import Extra, ValidationError
 
-from quakesaver_client.errors import CorruptedDataError, NoDataError
-from quakesaver_client.fdsnws import NoData
-from quakesaver_client.models.data_product_query import (
+from seismiq_client.errors import CorruptedDataError, NoDataError
+from seismiq_client.fdsnws import NoData
+from seismiq_client.models.data_product_query import (
     DataProductQuery,
     EventRecordQueryResult,
     HVSpectraQueryResult,
     NoiseAutocorrelationQueryResult,
 )
-from quakesaver_client.models.measurement import (
+from seismiq_client.models.measurement import (
     MeasurementQuery,
     MeasurementQueryFull,
     MeasurementResult,
 )
-from quakesaver_client.models.permission import Permission
-from quakesaver_client.models.sensor_state import SensorState
-from quakesaver_client.models.warnings import SensorWarnings
-from quakesaver_client.types import StationDetailLevel
-from quakesaver_client.util import assure_output_path, handle_response
+from seismiq_client.models.permission import Permission
+from seismiq_client.models.sensor_state import SensorState
+from seismiq_client.models.warnings import SensorWarnings
+from seismiq_client.types import StationDetailLevel
+from seismiq_client.util import assure_output_path, handle_response
 
 if TYPE_CHECKING:
-    from quakesaver_client import QSCloudClient
+    from seismiq_client import QSCloudClient
 
 
 class CloudSensor(SensorState):

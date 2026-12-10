@@ -7,8 +7,8 @@ from pathlib import PosixPath
 
 import pytest
 
-from quakesaver_client import CloudSensor, QSCloudClient
-from quakesaver_client.models.measurement import (
+from seismiq_client import CloudSensor, QSCloudClient
+from seismiq_client.models.measurement import (
     InfluxAggregator,
     MeasurementQuery,
     MeasurementResult,

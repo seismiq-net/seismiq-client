@@ -6,7 +6,7 @@ from typing import Optional
 from pydantic import BaseModel, conint, root_validator
 from pydantic.main import ModelMetaclass
 
-from quakesaver_client.models.data_products import (
+from seismiq_client.models.data_products import (
     EventRecord,
     HVSpectra,
     NoiseAutocorrelation,

@@ -74,7 +74,7 @@ def local_address() -> str:
 )
 @click_coro
 async def detect(hosts: Optional[str], password: Optional[str]) -> None:
-    """Detect QuakeSaver sensors.
+    """Detect SeismiQ sensors.
 
     Args:
         hosts: IP range to scan for sensors in CIDR notation.

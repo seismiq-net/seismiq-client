@@ -1,54 +1,74 @@
 name: Deploy Documentation
 
+# Builds the Sphinx docs and publishes them to GitHub Pages
+# (https://seismiq-net.github.io/seismiq-client/). As in deploy-package.yml,
+# the actions are pinned to commit SHAs: update a pin together with the version
+# in its comment.
+
 on:
   # See deploy-package.yml: `create` ignores the `tags` filter and fires for
   # every new branch.
   push:
     tags:
-      - "*.*.*"
+      - "v*"
 
+  # A manual run uses this workflow file from the branch it runs on, so to
+  # rebuild the docs of a release, run it on main and enter the release's tag.
   workflow_dispatch:
+    inputs:
+      ref:
+        description: "Tag to build the docs from, e.g. v2.0.0. Empty: the ref the workflow runs on."
+        required: false
+        default: ""
 
-permissions:
-  contents: write
-  pages: write
-  id-token: write
+permissions: {}
 
 concurrency:
   group: "pages"
-  cancel-in-progress: true
+  # Let a running deployment finish. The next one waits for it.
+  cancel-in-progress: false
 
 jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - name: Checkout
-        uses: actions/checkout@v3
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ inputs.ref }}
           # The docs show the version, which hatch-vcs derives from the git
           # tags (see deploy-package.yml).
           fetch-depth: 0
-      - name: Set up Python
-        uses: actions/setup-python@v4
-        with:
-          python-version: "3.11"
-      - name: Install the latest version of uv
-        uses: astral-sh/setup-uv@v6
+          persist-credentials: false
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - name: Install just
-        uses: extractions/setup-just@v4
+        uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4.0.0
+        with:
+          just-version: "1.56.0"
       - name: Install dependencies
-        run: just install
+        run: just install_dependencies
       - name: Build docs
         run: just docs
-      - name: Setup Pages
-        uses: actions/configure-pages@v3
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v1
+      # Leaves out dotfiles; Sphinx's only one is .buildinfo, which the site
+      # does not need.
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
-          path: './docs/build/html'
+          path: docs/build/html
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    permissions:
+      pages: write
+      id-token: write
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v1
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

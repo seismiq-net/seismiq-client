@@ -162,8 +162,14 @@ class WebsocketHandler:
                     async for trace in self.create_websocket(session):
                         delay = RECONNECT_INITIAL_DELAY
                         yield trace
-                except aiohttp.WSServerHandshakeError as e:
-                    logger.warning("Websocket connection to %s failed: %s", self.url, e)
+                except aiohttp.ClientResponseError as e:
+                    # Not `e` itself: its text holds the URL, and with it the token.
+                    logger.warning(
+                        "Websocket connection to %s failed: %s %s",
+                        self.url,
+                        e.status,
+                        e.message,
+                    )
                     if e.status == 401 and self._login is not None:
                         await self._refresh_token()
                 except aiohttp.ClientError as e:

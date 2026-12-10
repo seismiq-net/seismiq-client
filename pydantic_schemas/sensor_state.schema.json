@@ -2,6 +2,9 @@
   "title": "SensorState",
   "type": "object",
   "properties": {
+    "AnalyticsState": {
+      "$ref": "#/definitions/AnalyticsState"
+    },
     "timestamp": {
       "title": "Timestamp",
       "type": "string",
@@ -23,7 +26,7 @@
     },
     "software_version": {
       "title": "Software Version",
-      "default": "0.3.0+f102e7d",
+      "default": "1.5.1+02f535ba",
       "type": "string"
     },
     "AD7779State": {
@@ -32,14 +35,23 @@
     "ADXL355State": {
       "$ref": "#/definitions/ADXL355State"
     },
+    "ADXL355i2cState": {
+      "$ref": "#/definitions/ADXL355i2cState"
+    },
     "BMA456State": {
       "$ref": "#/definitions/BMA456State"
+    },
+    "CWBIntensityState": {
+      "$ref": "#/definitions/CWBIntensityState"
     },
     "DataProductDispatcherState": {
       "$ref": "#/definitions/DataProductDispatcherState"
     },
     "EventRecorderState": {
       "$ref": "#/definitions/EventRecorderState"
+    },
+    "GpsdStatus": {
+      "$ref": "#/definitions/GpsdStatus"
     },
     "HTTPServerState": {
       "$ref": "#/definitions/HTTPServerState"
@@ -49,6 +61,9 @@
     },
     "JMAIntensityState": {
       "$ref": "#/definitions/JMAIntensityState"
+    },
+    "LEDControllerState": {
+      "$ref": "#/definitions/LEDControllerState"
     },
     "LocationState": {
       "$ref": "#/definitions/LocationState"
@@ -62,14 +77,26 @@
     "MenderInformation": {
       "$ref": "#/definitions/MenderInformation"
     },
+    "ModifiedMercalliIntensityState": {
+      "$ref": "#/definitions/ModifiedMercalliIntensityState"
+    },
     "NetworkDispatcherState": {
       "$ref": "#/definitions/NetworkDispatcherState"
     },
     "NoiseAutocorrelationState": {
       "$ref": "#/definitions/NoiseAutocorrelationState"
     },
-    "PeakGroundMotionState": {
-      "$ref": "#/definitions/PeakGroundMotionState"
+    "PPSDState": {
+      "$ref": "#/definitions/PPSDState"
+    },
+    "PeakGroundAccelerationState": {
+      "$ref": "#/definitions/PeakGroundAccelerationState"
+    },
+    "PeakGroundVelocityState": {
+      "$ref": "#/definitions/PeakGroundVelocityState"
+    },
+    "PhaseNetState": {
+      "$ref": "#/definitions/PhaseNetState"
     },
     "RMSAmplitudeState": {
       "$ref": "#/definitions/RMSAmplitudeState"
@@ -125,8 +152,23 @@
     "WifiAccessPointState": {
       "$ref": "#/definitions/WifiAccessPointState"
     },
+    "WireguardState": {
+      "$ref": "#/definitions/WireguardState"
+    },
     "ZMQStreamState": {
       "$ref": "#/definitions/ZMQStreamState"
+    },
+    "TiltMonitorState": {
+      "$ref": "#/definitions/TiltMonitorState"
+    },
+    "LevelingAssistantState": {
+      "$ref": "#/definitions/LevelingAssistantState"
+    },
+    "TimeseriesExportState": {
+      "$ref": "#/definitions/TimeseriesExportState"
+    },
+    "TailscaleState": {
+      "$ref": "#/definitions/TailscaleState"
     }
   },
   "definitions": {
@@ -140,7 +182,10 @@
           "default": 100,
           "enum": [
             100,
-            200
+            200,
+            250,
+            400,
+            500
           ],
           "type": "integer"
         },
@@ -158,8 +203,7 @@
           "title": "Filter",
           "default": "remez",
           "enum": [
-            "remez",
-            "average"
+            "remez"
           ],
           "type": "string"
         }
@@ -335,13 +379,13 @@
         "stats": {
           "title": "Stats",
           "default": {
-            "timestamp": "2023-03-07T09:17:51.407894+00:00",
+            "timestamp": "2024-07-04T13:07:02.058693+00:00",
             "latitude": null,
             "longitude": null,
             "measurement": "sensor",
             "tags": {
               "sensor": "ad7779",
-              "uid": "SUB54I40",
+              "uid": "",
               "platform": "unknown"
             },
             "active": false,
@@ -374,7 +418,9 @@
           "default": 100,
           "enum": [
             100,
-            200
+            200,
+            250,
+            500
           ],
           "type": "integer"
         },
@@ -530,13 +576,13 @@
         "stats": {
           "title": "Stats",
           "default": {
-            "timestamp": "2023-03-07T09:17:51.410687+00:00",
+            "timestamp": "2024-07-04T13:07:02.061816+00:00",
             "latitude": null,
             "longitude": null,
             "measurement": "sensor",
             "tags": {
               "sensor": "adxl355",
-              "uid": "SUB54I40",
+              "uid": "",
               "platform": "unknown"
             },
             "active": false,
@@ -570,6 +616,230 @@
         "type": {
           "title": "Type",
           "default": "adxl355",
+          "type": "string"
+        }
+      }
+    },
+    "ADXL355i2cConfig": {
+      "title": "ADXL355i2cConfig",
+      "description": "A config model based on pydantic. All parameters must have defaults.\n\nExample implementation:\n\n```python\nclass MyConfig(ModuleConfig):\n    a: bool = True\n    b: float = 1.0\n```",
+      "type": "object",
+      "properties": {
+        "sampling_rate": {
+          "title": "Sampling Rate",
+          "default": 100,
+          "enum": [
+            100,
+            200,
+            125,
+            250,
+            500
+          ],
+          "type": "integer"
+        },
+        "range": {
+          "title": "Range",
+          "default": 2,
+          "enum": [
+            2,
+            4,
+            8
+          ],
+          "type": "integer"
+        }
+      }
+    },
+    "ADXL355i2cStatistics": {
+      "title": "ADXL355i2cStatistics",
+      "description": "A measurement model.\n\nMeasurements consist of `field` names, a tuple of `tags` and\nthe actual measurements. The fields have to be of type int/float/bool or str.\nA measurement needs to be attached to a `ModuleState` object.\n\nExample implementation:\n\n```python\nclass ExampleMeasurement(MeasurementModel):\n    measurement: str = \"foo_measurement\"\n    tags: Tuple[str] = (\"machine_a\",)\n\n    value_a: float\n    value_b: int\n    value_c: bool\n```",
+      "type": "object",
+      "properties": {
+        "timestamp": {
+          "title": "Timestamp",
+          "type": "string",
+          "format": "date-time"
+        },
+        "latitude": {
+          "title": "Latitude",
+          "type": "number"
+        },
+        "longitude": {
+          "title": "Longitude",
+          "type": "number"
+        },
+        "measurement": {
+          "title": "Measurement",
+          "default": "sensor",
+          "type": "string"
+        },
+        "tags": {
+          "title": "Tags",
+          "default": {
+            "sensor": "adxl355_i2c"
+          },
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "active": {
+          "title": "Active",
+          "default": false,
+          "type": "boolean"
+        },
+        "temperature": {
+          "title": "Temperature",
+          "default": 0.0,
+          "type": "number"
+        },
+        "nsamples": {
+          "title": "Nsamples",
+          "default": 0,
+          "type": "integer"
+        },
+        "crc_errors": {
+          "title": "Crc Errors",
+          "default": 0,
+          "type": "integer"
+        },
+        "range": {
+          "title": "Range",
+          "default": 0,
+          "type": "integer"
+        },
+        "sampling_rate": {
+          "title": "Sampling Rate",
+          "default": 0,
+          "type": "integer"
+        },
+        "odr": {
+          "title": "Odr",
+          "default": 0,
+          "type": "integer"
+        },
+        "delay": {
+          "title": "Delay",
+          "default": 0.0,
+          "type": "number"
+        },
+        "read_errors": {
+          "title": "Read Errors",
+          "default": 0,
+          "type": "integer"
+        },
+        "retries": {
+          "title": "Retries",
+          "default": 0,
+          "type": "integer"
+        },
+        "overruns": {
+          "title": "Overruns",
+          "default": 0,
+          "type": "integer"
+        },
+        "soft_interrupt": {
+          "title": "Soft Interrupt",
+          "default": false,
+          "type": "boolean"
+        }
+      }
+    },
+    "ADXL355i2cEnvironment": {
+      "title": "ADXL355i2cEnvironment",
+      "description": "Base class for settings, allowing values to be overridden by environment variables.\n\nThis is useful in production for secrets you do not wish to save in code, it plays nicely with docker(-compose),\nHeroku and any 12 factor app design.",
+      "type": "object",
+      "properties": {
+        "i2c_bus": {
+          "title": "I2C Bus",
+          "default": 1,
+          "env_names": [
+            "qs_adxl355_i2c_bus"
+          ],
+          "type": "integer"
+        },
+        "i2c_address": {
+          "title": "I2C Address",
+          "default": 29,
+          "env_names": [
+            "qs_adxl355_i2c_address"
+          ],
+          "type": "integer"
+        },
+        "drdy_int": {
+          "title": "Drdy Int",
+          "default": 22,
+          "env_names": [
+            "qs_adxl355_drdy_int"
+          ],
+          "type": "integer"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ADXL355i2cState": {
+      "title": "ADXL355i2cState",
+      "description": "Reflects a module's state. Based on pydantic.\n\nExample implementation:\n\n```python\nclass MyModuleState(ModuleState):\n    config: MyConfig = MyConfig()\n\n    value_a: str = \"\"\n    value_b: int = \"\"\n    time: datetime = Field(defautl_factory=datetime.now)\n```",
+      "type": "object",
+      "properties": {
+        "config": {
+          "title": "Config",
+          "default": {
+            "sampling_rate": 100,
+            "range": 2
+          },
+          "allOf": [
+            {
+              "$ref": "#/definitions/ADXL355i2cConfig"
+            }
+          ]
+        },
+        "stats": {
+          "title": "Stats",
+          "default": {
+            "timestamp": "2026-11-02T19:09:22.514846+00:00",
+            "latitude": null,
+            "longitude": null,
+            "measurement": "sensor",
+            "tags": {
+              "sensor": "adxl355_i2c",
+              "uid": "",
+              "platform": "unknown"
+            },
+            "active": false,
+            "temperature": 0.0,
+            "nsamples": 0,
+            "crc_errors": 0,
+            "range": 0,
+            "sampling_rate": 0,
+            "odr": 0,
+            "delay": 0.0,
+            "read_errors": 0,
+            "retries": 0,
+            "overruns": 0,
+            "soft_interrupt": false
+          },
+          "allOf": [
+            {
+              "$ref": "#/definitions/ADXL355i2cStatistics"
+            }
+          ]
+        },
+        "environment": {
+          "title": "Environment",
+          "default": {
+            "i2c_bus": 1,
+            "i2c_address": 29,
+            "drdy_int": 22
+          },
+          "allOf": [
+            {
+              "$ref": "#/definitions/ADXL355i2cEnvironment"
+            }
+          ]
+        },
+        "type": {
+          "title": "Type",
+          "default": "adxl355_i2c",
           "type": "string"
         }
       }
@@ -696,13 +966,13 @@
         "stats": {
           "title": "Stats",
           "default": {
-            "timestamp": "2023-03-07T09:17:51.413111+00:00",
+            "timestamp": "2024-07-04T13:07:02.064332+00:00",
             "latitude": null,
             "longitude": null,
             "measurement": "sensor",
             "tags": {
               "sensor": "bma456",
-              "uid": "SUB54I40",
+              "uid": "",
               "platform": "unknown"
             },
             "active": false,
@@ -729,6 +999,102 @@
           "title": "Soft Interrupt",
           "default": false,
           "type": "boolean"
+        }
+      }
+    },
+    "CWBIntensityConfig": {
+      "title": "CWBIntensityConfig",
+      "description": "A config model based on pydantic. All parameters must have defaults.\n\nExample implementation:\n\n```python\nclass MyConfig(ModuleConfig):\n    a: bool = True\n    b: float = 1.0\n```",
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "title": "Enabled",
+          "default": false,
+          "type": "boolean"
+        },
+        "window_length_seconds": {
+          "title": "Window Length Seconds",
+          "default": 60.0,
+          "suffix": "s",
+          "minimum": 10.0,
+          "maximum": 120.0,
+          "type": "number"
+        }
+      }
+    },
+    "CWBIntensityMeasurement": {
+      "title": "CWBIntensityMeasurement",
+      "description": "A measurement model.\n\nMeasurements consist of `field` names, a tuple of `tags` and\nthe actual measurements. The fields have to be of type int/float/bool or str.\nA measurement needs to be attached to a `ModuleState` object.\n\nExample implementation:\n\n```python\nclass ExampleMeasurement(MeasurementModel):\n    measurement: str = \"foo_measurement\"\n    tags: Tuple[str] = (\"machine_a\",)\n\n    value_a: float\n    value_b: int\n    value_c: bool\n```",
+      "type": "object",
+      "properties": {
+        "timestamp": {
+          "title": "Timestamp",
+          "type": "string",
+          "format": "date-time"
+        },
+        "latitude": {
+          "title": "Latitude",
+          "type": "number"
+        },
+        "longitude": {
+          "title": "Longitude",
+          "type": "number"
+        },
+        "measurement": {
+          "title": "Measurement",
+          "default": "rt_cwb_intensity",
+          "type": "string"
+        },
+        "tags": {
+          "title": "Tags",
+          "default": {},
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "intensity": {
+          "title": "Intensity",
+          "default": 0.0,
+          "type": "number"
+        }
+      }
+    },
+    "CWBIntensityState": {
+      "title": "CWBIntensityState",
+      "description": "Reflects a module's state. Based on pydantic.\n\nExample implementation:\n\n```python\nclass MyModuleState(ModuleState):\n    config: MyConfig = MyConfig()\n\n    value_a: str = \"\"\n    value_b: int = \"\"\n    time: datetime = Field(defautl_factory=datetime.now)\n```",
+      "type": "object",
+      "properties": {
+        "config": {
+          "title": "Config",
+          "default": {
+            "enabled": false,
+            "window_length_seconds": 60.0
+          },
+          "allOf": [
+            {
+              "$ref": "#/definitions/CWBIntensityConfig"
+            }
+          ]
+        },
+        "measurement": {
+          "title": "Measurement",
+          "default": {
+            "timestamp": "2024-07-04T13:07:02.091379+00:00",
+            "latitude": null,
+            "longitude": null,
+            "measurement": "rt_cwb_intensity",
+            "tags": {
+              "uid": "",
+              "platform": "unknown"
+            },
+            "intensity": 0.0
+          },
+          "allOf": [
+            {
+              "$ref": "#/definitions/CWBIntensityMeasurement"
+            }
+          ]
         }
       }
     },
@@ -836,12 +1202,12 @@
         "statistics": {
           "title": "Statistics",
           "default": {
-            "timestamp": "2023-03-07T09:17:51.100329+00:00",
+            "timestamp": "2024-07-04T13:07:01.470567+00:00",
             "latitude": null,
             "longitude": null,
             "measurement": "dataproduct_dispatcher",
             "tags": {
-              "uid": "SUB54I40",
+              "uid": "",
               "platform": "unknown"
             },
             "database_size_bytes": 0,
@@ -857,6 +1223,11 @@
           "title": "Last Cleanup",
           "type": "string",
           "format": "date-time"
+        },
+        "written_bytes_since_cleanup": {
+          "title": "Written Bytes Since Cleanup",
+          "default": 0,
+          "type": "integer"
         },
         "dataproduct_stats": {
           "title": "Dataproduct Stats",
@@ -919,6 +1290,517 @@
         }
       }
     },
+    "GpsdMonitorConfig": {
+      "title": "GpsdMonitorConfig",
+      "description": "A config model based on pydantic. All parameters must have defaults.\n\nExample implementation:\n\n```python\nclass MyConfig(ModuleConfig):\n    a: bool = True\n    b: float = 1.0\n```",
+      "type": "object",
+      "properties": {
+        "host": {
+          "title": "Host",
+          "default": "localhost",
+          "minLength": 1,
+          "type": "string"
+        },
+        "port": {
+          "title": "Port",
+          "default": 2947,
+          "minimum": 1,
+          "maximum": 65535,
+          "type": "integer"
+        }
+      }
+    },
+    "Version": {
+      "title": "Version",
+      "type": "object",
+      "properties": {
+        "class_": {
+          "title": "Class",
+          "enum": [
+            "VERSION"
+          ],
+          "type": "string"
+        },
+        "release": {
+          "title": "Release",
+          "type": "string"
+        },
+        "rev": {
+          "title": "Rev",
+          "type": "string"
+        },
+        "proto_major": {
+          "title": "Proto Major",
+          "type": "integer"
+        },
+        "proto_minor": {
+          "title": "Proto Minor",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "class_",
+        "release",
+        "rev",
+        "proto_major",
+        "proto_minor"
+      ]
+    },
+    "Device": {
+      "title": "Device",
+      "type": "object",
+      "properties": {
+        "class_": {
+          "title": "Class",
+          "type": "string"
+        },
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "flags": {
+          "title": "Flags",
+          "type": "integer"
+        },
+        "driver": {
+          "title": "Driver",
+          "type": "string"
+        }
+      },
+      "required": [
+        "class_",
+        "path",
+        "flags",
+        "driver"
+      ]
+    },
+    "Devices": {
+      "title": "Devices",
+      "type": "object",
+      "properties": {
+        "class_": {
+          "title": "Class",
+          "enum": [
+            "DEVICES"
+          ],
+          "type": "string"
+        },
+        "devices": {
+          "title": "Devices",
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Device"
+          }
+        }
+      },
+      "required": [
+        "class_"
+      ]
+    },
+    "GpsdStats": {
+      "title": "GpsdStats",
+      "description": "A measurement model.\n\nMeasurements consist of `field` names, a tuple of `tags` and\nthe actual measurements. The fields have to be of type int/float/bool or str.\nA measurement needs to be attached to a `ModuleState` object.\n\nExample implementation:\n\n```python\nclass ExampleMeasurement(MeasurementModel):\n    measurement: str = \"foo_measurement\"\n    tags: Tuple[str] = (\"machine_a\",)\n\n    value_a: float\n    value_b: int\n    value_c: bool\n```",
+      "type": "object",
+      "properties": {
+        "timestamp": {
+          "title": "Timestamp",
+          "type": "string",
+          "format": "date-time"
+        },
+        "latitude": {
+          "title": "Latitude",
+          "default": 0.0,
+          "type": "number"
+        },
+        "longitude": {
+          "title": "Longitude",
+          "default": 0.0,
+          "type": "number"
+        },
+        "measurement": {
+          "title": "Measurement",
+          "default": "gpsd_stats",
+          "type": "string"
+        },
+        "tags": {
+          "title": "Tags",
+          "default": {},
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "gpsd_mode": {
+          "title": "Gpsd Mode",
+          "default": 0,
+          "type": "integer"
+        },
+        "satellites_used": {
+          "title": "Satellites Used",
+          "default": 0,
+          "type": "integer"
+        },
+        "satellites_visible": {
+          "title": "Satellites Visible",
+          "default": 0,
+          "type": "integer"
+        },
+        "altitude": {
+          "title": "Altitude",
+          "default": 0.0,
+          "type": "number"
+        },
+        "system_time_offset": {
+          "title": "System Time Offset",
+          "default": 0.0,
+          "type": "number"
+        }
+      }
+    },
+    "QualityIndicator": {
+      "title": "QualityIndicator",
+      "description": "An enumeration.",
+      "enum": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    "GNSSId": {
+      "title": "GNSSId",
+      "description": "An enumeration.",
+      "enum": [
+        0,
+        1,
+        2,
+        3,
+        5,
+        6
+      ]
+    },
+    "SatelliteHealth": {
+      "title": "SatelliteHealth",
+      "description": "An enumeration.",
+      "enum": [
+        0,
+        1,
+        2
+      ]
+    },
+    "Satellite": {
+      "title": "Satellite",
+      "type": "object",
+      "properties": {
+        "PRN_id": {
+          "title": "Prn",
+          "type": "integer"
+        },
+        "snr": {
+          "title": "Ss",
+          "type": "integer"
+        },
+        "used": {
+          "title": "Used",
+          "default": false,
+          "type": "boolean"
+        },
+        "gnssid": {
+          "$ref": "#/definitions/GNSSId"
+        },
+        "azimuth": {
+          "title": "Az",
+          "type": "number"
+        },
+        "elevation": {
+          "title": "El",
+          "type": "number"
+        },
+        "health": {
+          "default": 0,
+          "allOf": [
+            {
+              "$ref": "#/definitions/SatelliteHealth"
+            }
+          ]
+        }
+      },
+      "required": [
+        "PRN_id",
+        "snr"
+      ]
+    },
+    "SkyView": {
+      "title": "SkyView",
+      "type": "object",
+      "properties": {
+        "class_": {
+          "title": "Class",
+          "enum": [
+            "SKY"
+          ],
+          "type": "string"
+        },
+        "device": {
+          "title": "Device",
+          "type": "string"
+        },
+        "time": {
+          "title": "Time",
+          "type": "string",
+          "format": "date-time"
+        },
+        "xdop": {
+          "title": "Xdop",
+          "type": "number"
+        },
+        "hdop": {
+          "title": "Hdop",
+          "type": "number"
+        },
+        "pdop": {
+          "title": "Pdop",
+          "type": "number"
+        },
+        "satellites_visible": {
+          "title": "Usat",
+          "type": "integer"
+        },
+        "satellites_used": {
+          "title": "Nsat",
+          "type": "integer"
+        },
+        "quality": {
+          "$ref": "#/definitions/QualityIndicator"
+        },
+        "satellites": {
+          "title": "Satellites",
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Satellite"
+          }
+        }
+      },
+      "required": [
+        "class_",
+        "satellites_visible",
+        "satellites_used"
+      ]
+    },
+    "TimeOffset": {
+      "title": "TimeOffset",
+      "type": "object",
+      "properties": {
+        "class_": {
+          "title": "Class",
+          "enum": [
+            "TOFF"
+          ],
+          "type": "string"
+        },
+        "device": {
+          "title": "Device",
+          "type": "string"
+        },
+        "real_sec": {
+          "title": "Real Sec",
+          "type": "number"
+        },
+        "real_nsec": {
+          "title": "Real Nsec",
+          "type": "number"
+        },
+        "clock_sec": {
+          "title": "Clock Sec",
+          "type": "number"
+        },
+        "clock_nsec": {
+          "title": "Clock Nsec",
+          "type": "number"
+        }
+      },
+      "required": [
+        "class_"
+      ]
+    },
+    "PulsePerSeconds": {
+      "title": "PulsePerSeconds",
+      "type": "object",
+      "properties": {
+        "class_": {
+          "title": "Class",
+          "enum": [
+            "PPS"
+          ],
+          "type": "string"
+        },
+        "device": {
+          "title": "Device",
+          "type": "string"
+        },
+        "real_sec": {
+          "title": "Real Sec",
+          "type": "number"
+        },
+        "real_nsec": {
+          "title": "Real Nsec",
+          "type": "number"
+        },
+        "clock_sec": {
+          "title": "Clock Sec",
+          "type": "number"
+        },
+        "clock_nsec": {
+          "title": "Clock Nsec",
+          "type": "number"
+        }
+      },
+      "required": [
+        "class_"
+      ]
+    },
+    "Mode": {
+      "title": "Mode",
+      "description": "An enumeration.",
+      "enum": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    "GPSStatus": {
+      "title": "GPSStatus",
+      "description": "An enumeration.",
+      "enum": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    "TimePositionVelocity": {
+      "title": "TimePositionVelocity",
+      "type": "object",
+      "properties": {
+        "class_": {
+          "title": "Class",
+          "enum": [
+            "TPV"
+          ],
+          "type": "string"
+        },
+        "device": {
+          "title": "Device",
+          "type": "string"
+        },
+        "mode": {
+          "default": 0,
+          "allOf": [
+            {
+              "$ref": "#/definitions/Mode"
+            }
+          ]
+        },
+        "gps_status": {
+          "$ref": "#/definitions/GPSStatus"
+        },
+        "timestamp": {
+          "title": "Time",
+          "type": "string",
+          "format": "date-time"
+        },
+        "latitude": {
+          "title": "Lat",
+          "type": "number"
+        },
+        "longitude": {
+          "title": "Lon",
+          "type": "number"
+        },
+        "altitude": {
+          "title": "Alt",
+          "type": "number"
+        },
+        "timestamp_error": {
+          "title": "Ept",
+          "type": "number"
+        },
+        "longitude_error": {
+          "title": "Epx",
+          "type": "number"
+        },
+        "latitude_error": {
+          "title": "Epy",
+          "type": "number"
+        }
+      },
+      "required": [
+        "class_"
+      ]
+    },
+    "GpsdStatus": {
+      "title": "GpsdStatus",
+      "description": "Reflects a module's state. Based on pydantic.\n\nExample implementation:\n\n```python\nclass MyModuleState(ModuleState):\n    config: MyConfig = MyConfig()\n\n    value_a: str = \"\"\n    value_b: int = \"\"\n    time: datetime = Field(defautl_factory=datetime.now)\n```",
+      "type": "object",
+      "properties": {
+        "config": {
+          "title": "Config",
+          "default": {
+            "host": "localhost",
+            "port": 2947
+          },
+          "allOf": [
+            {
+              "$ref": "#/definitions/GpsdMonitorConfig"
+            }
+          ]
+        },
+        "connected": {
+          "title": "Connected",
+          "default": false,
+          "type": "boolean"
+        },
+        "received_locations": {
+          "title": "Received Locations",
+          "default": 0,
+          "type": "integer"
+        },
+        "gpsd_version": {
+          "$ref": "#/definitions/Version"
+        },
+        "devices": {
+          "$ref": "#/definitions/Devices"
+        },
+        "measurement": {
+          "$ref": "#/definitions/GpsdStats"
+        },
+        "sky_view": {
+          "$ref": "#/definitions/SkyView"
+        },
+        "time_offset": {
+          "$ref": "#/definitions/TimeOffset"
+        },
+        "pulse_per_second": {
+          "$ref": "#/definitions/PulsePerSeconds"
+        },
+        "time_position_velocity": {
+          "$ref": "#/definitions/TimePositionVelocity"
+        }
+      }
+    },
     "HTTPServerConfig": {
       "title": "HTTPServerConfig",
       "description": "A config model based on pydantic. All parameters must have defaults.\n\nExample implementation:\n\n```python\nclass MyConfig(ModuleConfig):\n    a: bool = True\n    b: float = 1.0\n```",
@@ -968,6 +1850,11 @@
           "title": "Websockets Connected",
           "default": 0,
           "type": "integer"
+        },
+        "default_password": {
+          "title": "Default Password",
+          "default": true,
+          "type": "boolean"
         }
       }
     },
@@ -1167,12 +2054,12 @@
         "measurement": {
           "title": "Measurement",
           "default": {
-            "timestamp": "2023-03-07T09:17:51.438078+00:00",
+            "timestamp": "2024-07-04T13:07:02.099066+00:00",
             "latitude": null,
             "longitude": null,
             "measurement": "rt_jma_intensity",
             "tags": {
-              "uid": "SUB54I40",
+              "uid": "",
               "platform": "unknown"
             },
             "intensity": 0.0
@@ -1180,6 +2067,46 @@
           "allOf": [
             {
               "$ref": "#/definitions/JMAIntensityMeasurement"
+            }
+          ]
+        }
+      }
+    },
+    "LEDControlleConfig": {
+      "title": "LEDControlleConfig",
+      "description": "A config model based on pydantic. All parameters must have defaults.\n\nExample implementation:\n\n```python\nclass MyConfig(ModuleConfig):\n    a: bool = True\n    b: float = 1.0\n```",
+      "type": "object",
+      "properties": {
+        "flash_interval": {
+          "title": "Flash Interval",
+          "default": 5.0,
+          "minimum": 1.0,
+          "maximum": 120.0,
+          "type": "number"
+        },
+        "flash_duration": {
+          "title": "Flash Duration",
+          "default": 0.22,
+          "minimum": 0.15,
+          "maximum": 0.3,
+          "type": "number"
+        }
+      }
+    },
+    "LEDControllerState": {
+      "title": "LEDControllerState",
+      "description": "Reflects a module's state. Based on pydantic.\n\nExample implementation:\n\n```python\nclass MyModuleState(ModuleState):\n    config: MyConfig = MyConfig()\n\n    value_a: str = \"\"\n    value_b: int = \"\"\n    time: datetime = Field(defautl_factory=datetime.now)\n```",
+      "type": "object",
+      "properties": {
+        "config": {
+          "title": "Config",
+          "default": {
+            "flash_interval": 5.0,
+            "flash_duration": 0.22
+          },
+          "allOf": [
+            {
+              "$ref": "#/definitions/LEDControlleConfig"
             }
           ]
         }
@@ -1222,6 +2149,12 @@
               "maxLength": 3,
               "pattern": "[A-Z0-9]"
             }
+          },
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 3,
+            "pattern": "[A-Z0-9]"
           }
         },
         "station_name_readable": {
@@ -1291,6 +2224,12 @@
         "measurement_method": {
           "title": "Measurement Method",
           "default": "manual",
+          "enum": [
+            "wifi",
+            "geo-ip",
+            "manual",
+            "gnss"
+          ],
           "type": "string"
         },
         "mozilla_api_key": {
@@ -1373,7 +2312,7 @@
             "measurement_method": "manual",
             "mozilla_api_key": "test",
             "jitter_network_location": 0.0,
-            "last_edited": "2023-03-07T09:17:51.459013+00:00"
+            "last_edited": "2024-07-04T13:07:03.013315+00:00"
           },
           "allOf": [
             {
@@ -1456,12 +2395,12 @@
         "stats": {
           "title": "Stats",
           "default": {
-            "timestamp": "2023-03-07T09:17:51.161774+00:00",
+            "timestamp": "2024-07-04T13:07:01.536695+00:00",
             "latitude": null,
             "longitude": null,
             "measurement": "logging_deque",
             "tags": {
-              "uid": "SUB54I40",
+              "uid": "",
               "platform": "unknown"
             },
             "ingested_logs": 0
@@ -1550,6 +2489,11 @@
             50
           ],
           "type": "integer"
+        },
+        "gzip_compression": {
+          "title": "Gzip Compression",
+          "default": false,
+          "type": "boolean"
         },
         "provider_url": {
           "title": "Provider Url",
@@ -1651,6 +2595,7 @@
             "reconnect_delay": 20.0,
             "mqtt_logger_enabled": true,
             "mqtt_logger_level": 20,
+            "gzip_compression": false,
             "provider_url": null,
             "provider_config_received": null
           },
@@ -1663,12 +2608,12 @@
         "stats": {
           "title": "Stats",
           "default": {
-            "timestamp": "2023-03-07T09:17:51.300186+00:00",
+            "timestamp": "2024-07-04T13:07:01.958222+00:00",
             "latitude": null,
             "longitude": null,
             "measurement": "mqtt_client",
             "tags": {
-              "uid": "SUB54I40",
+              "uid": "",
               "platform": "unknown"
             },
             "bytes_sent": 0,
@@ -1733,6 +2678,102 @@
         "artifact": {
           "title": "Artifact",
           "type": "string"
+        }
+      }
+    },
+    "ModifiedMercalliIntensityConfig": {
+      "title": "ModifiedMercalliIntensityConfig",
+      "description": "A config model based on pydantic. All parameters must have defaults.\n\nExample implementation:\n\n```python\nclass MyConfig(ModuleConfig):\n    a: bool = True\n    b: float = 1.0\n```",
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "title": "Enabled",
+          "default": false,
+          "type": "boolean"
+        },
+        "window_length_seconds": {
+          "title": "Window Length Seconds",
+          "default": 60.0,
+          "suffix": "s",
+          "minimum": 10.0,
+          "maximum": 120.0,
+          "type": "number"
+        }
+      }
+    },
+    "ModifiedMercalliIntensityMeasurement": {
+      "title": "ModifiedMercalliIntensityMeasurement",
+      "description": "A measurement model.\n\nMeasurements consist of `field` names, a tuple of `tags` and\nthe actual measurements. The fields have to be of type int/float/bool or str.\nA measurement needs to be attached to a `ModuleState` object.\n\nExample implementation:\n\n```python\nclass ExampleMeasurement(MeasurementModel):\n    measurement: str = \"foo_measurement\"\n    tags: Tuple[str] = (\"machine_a\",)\n\n    value_a: float\n    value_b: int\n    value_c: bool\n```",
+      "type": "object",
+      "properties": {
+        "timestamp": {
+          "title": "Timestamp",
+          "type": "string",
+          "format": "date-time"
+        },
+        "latitude": {
+          "title": "Latitude",
+          "type": "number"
+        },
+        "longitude": {
+          "title": "Longitude",
+          "type": "number"
+        },
+        "measurement": {
+          "title": "Measurement",
+          "default": "rt_modified_mercalli_intensity",
+          "type": "string"
+        },
+        "tags": {
+          "title": "Tags",
+          "default": {},
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "intensity": {
+          "title": "Intensity",
+          "default": 0.0,
+          "type": "number"
+        }
+      }
+    },
+    "ModifiedMercalliIntensityState": {
+      "title": "ModifiedMercalliIntensityState",
+      "description": "Reflects a module's state. Based on pydantic.\n\nExample implementation:\n\n```python\nclass MyModuleState(ModuleState):\n    config: MyConfig = MyConfig()\n\n    value_a: str = \"\"\n    value_b: int = \"\"\n    time: datetime = Field(defautl_factory=datetime.now)\n```",
+      "type": "object",
+      "properties": {
+        "config": {
+          "title": "Config",
+          "default": {
+            "enabled": false,
+            "window_length_seconds": 60.0
+          },
+          "allOf": [
+            {
+              "$ref": "#/definitions/ModifiedMercalliIntensityConfig"
+            }
+          ]
+        },
+        "measurement": {
+          "title": "Measurement",
+          "default": {
+            "timestamp": "2024-07-04T13:07:02.101542+00:00",
+            "latitude": null,
+            "longitude": null,
+            "measurement": "rt_modified_mercalli_intensity",
+            "tags": {
+              "uid": "",
+              "platform": "unknown"
+            },
+            "intensity": 0.0
+          },
+          "allOf": [
+            {
+              "$ref": "#/definitions/ModifiedMercalliIntensityMeasurement"
+            }
+          ]
         }
       }
     },
@@ -1833,12 +2874,12 @@
         "stats": {
           "title": "Stats",
           "default": {
-            "timestamp": "2023-03-07T09:17:51.460961+00:00",
+            "timestamp": "2024-07-04T13:07:03.016299+00:00",
             "latitude": null,
             "longitude": null,
             "measurement": "network_dispatcher",
             "tags": {
-              "uid": "SUB54I40",
+              "uid": "",
               "platform": "unknown"
             },
             "data_products_sent": 0,
@@ -1958,9 +2999,9 @@
         }
       }
     },
-    "PeakGroundMotionConfig": {
-      "title": "PeakGroundMotionConfig",
-      "description": "Real-time Peak Ground Acceleration (PGA) Configuration\n\nAttributes:\n    enabled (bool): Select if module should be enabled for continuous analysis\n    window_length_seconds (float): window within which PGA is evaluated repeatedly",
+    "PPSDConfig": {
+      "title": "PPSDConfig",
+      "description": "A config model based on pydantic. All parameters must have defaults.\n\nExample implementation:\n\n```python\nclass MyConfig(ModuleConfig):\n    a: bool = True\n    b: float = 1.0\n```",
       "type": "object",
       "properties": {
         "enabled": {
@@ -1970,44 +3011,102 @@
         },
         "window_length_seconds": {
           "title": "Window Length Seconds",
+          "default": 900.0,
+          "minimum": 60.0,
+          "maximum": 1200.0,
+          "type": "number"
+        },
+        "window_overlap_percent": {
+          "title": "Window Overlap Percent",
+          "default": 75.0,
+          "exclusiveMaximum": 100.0,
+          "minimum": 0.0,
+          "type": "number"
+        },
+        "nstack_windows": {
+          "title": "Nstack Windows",
+          "default": 13,
+          "exclusiveMinimum": 0,
+          "type": "integer"
+        }
+      }
+    },
+    "PPSDState": {
+      "title": "PPSDState",
+      "description": "Reflects a module's state. Based on pydantic.\n\nExample implementation:\n\n```python\nclass MyModuleState(ModuleState):\n    config: MyConfig = MyConfig()\n\n    value_a: str = \"\"\n    value_b: int = \"\"\n    time: datetime = Field(defautl_factory=datetime.now)\n```",
+      "type": "object",
+      "properties": {
+        "config": {
+          "title": "Config",
+          "default": {
+            "enabled": true,
+            "window_length_seconds": 900.0,
+            "window_overlap_percent": 75.0,
+            "nstack_windows": 13
+          },
+          "allOf": [
+            {
+              "$ref": "#/definitions/PPSDConfig"
+            }
+          ]
+        },
+        "calculated_ppsds": {
+          "title": "Calculated Ppsds",
+          "default": 0,
+          "type": "integer"
+        }
+      }
+    },
+    "PeakGroundAccelerationConfig": {
+      "title": "PeakGroundAccelerationConfig",
+      "description": "Real-time Peak Ground Acceleration (PGA) Configuration\n\nAttributes:\n    enabled (bool): Select if module should be enabled for continuous analysis\n    window_length_seconds (float): window within which PGA is evaluated repeatedly",
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "title": "Enabled",
+          "default": true,
+          "type": "boolean"
+        },
+        "trigger_enabled": {
+          "title": "Trigger Enabled",
+          "default": false,
+          "type": "boolean"
+        },
+        "trigger_threshold": {
+          "title": "Trigger Threshold",
+          "default": 0.5,
+          "suffix": "m/s^2",
+          "exclusiveMinimum": 0,
+          "type": "number"
+        },
+        "window_length_seconds": {
+          "title": "Window Length Seconds",
           "default": 30.0,
           "suffix": "s",
           "minimum": 5.0,
           "maximum": 60.0,
           "type": "number"
         },
-        "pga_lowpass": {
-          "title": "Pga Lowpass",
-          "default": 10.0,
+        "lowpass": {
+          "title": "Lowpass",
+          "default": 20.0,
           "suffix": "Hz",
-          "minimum": 1.0,
-          "maximum": 20.0,
+          "minimum": 20.0,
+          "maximum": 200.0,
           "type": "number"
         },
-        "pgv_highpass": {
-          "title": "Pgv Highpass",
-          "default": 0.075,
-          "suffix": "Hz",
-          "minimum": 0.0,
-          "maximum": 20.0,
-          "type": "number"
-        },
-        "pga_trigger_enabled": {
-          "title": "Pga Trigger Enabled",
-          "default": false,
-          "type": "boolean"
-        },
-        "pga_trigger_threshold": {
-          "title": "Pga Trigger Threshold",
+        "highpass": {
+          "title": "Highpass",
           "default": 0.5,
-          "suffix": "m/s^2",
-          "exclusiveMinimum": 0,
+          "suffix": "Hz",
+          "minimum": 0.5,
+          "maximum": 20.0,
           "type": "number"
         }
       }
     },
-    "PGMMeasurement": {
-      "title": "PGMMeasurement",
+    "PGAMeasurement": {
+      "title": "PGAMeasurement",
       "description": "A measurement model.\n\nMeasurements consist of `field` names, a tuple of `tags` and\nthe actual measurements. The fields have to be of type int/float/bool or str.\nA measurement needs to be attached to a `ModuleState` object.\n\nExample implementation:\n\n```python\nclass ExampleMeasurement(MeasurementModel):\n    measurement: str = \"foo_measurement\"\n    tags: Tuple[str] = (\"machine_a\",)\n\n    value_a: float\n    value_b: int\n    value_c: bool\n```",
       "type": "object",
       "properties": {
@@ -2026,7 +3125,7 @@
         },
         "measurement": {
           "title": "Measurement",
-          "default": "rt_peak_ground_motion",
+          "default": "rt_peak_ground_acceleration",
           "type": "string"
         },
         "tags": {
@@ -2040,14 +3139,138 @@
         "pga": {
           "title": "Peak ground acceleration",
           "default": 0.0,
-          "suffix": "m/s/s",
+          "suffix": "m/s^2",
           "type": "number"
         },
         "pha": {
           "title": "Peak horizontal acceleration",
           "default": 0.0,
-          "suffix": "m/s/s",
+          "suffix": "m/s^2",
           "type": "number"
+        }
+      }
+    },
+    "PeakGroundAccelerationState": {
+      "title": "PeakGroundAccelerationState",
+      "description": "Real-time calculation of Peak Ground Acceleration (PGV).",
+      "type": "object",
+      "properties": {
+        "config": {
+          "title": "Config",
+          "default": {
+            "enabled": true,
+            "trigger_enabled": false,
+            "trigger_threshold": 0.5,
+            "window_length_seconds": 30.0,
+            "lowpass": 20.0,
+            "highpass": 0.5
+          },
+          "allOf": [
+            {
+              "$ref": "#/definitions/PeakGroundAccelerationConfig"
+            }
+          ]
+        },
+        "measurement": {
+          "title": "Measurement",
+          "default": {
+            "timestamp": "2024-07-04T13:07:02.111036+00:00",
+            "latitude": null,
+            "longitude": null,
+            "measurement": "rt_peak_ground_acceleration",
+            "tags": {
+              "uid": "",
+              "platform": "unknown"
+            },
+            "pga": 0.0,
+            "pha": 0.0
+          },
+          "allOf": [
+            {
+              "$ref": "#/definitions/PGAMeasurement"
+            }
+          ]
+        }
+      }
+    },
+    "PeakGroundVelocityConfig": {
+      "title": "PeakGroundVelocityConfig",
+      "description": "Real-time Peak Ground Acceleration (PGA) Configuration\n\nAttributes:\n    enabled (bool): Select if module should be enabled for continuous analysis\n    window_length_seconds (float): window within which PGA is evaluated repeatedly",
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "title": "Enabled",
+          "default": true,
+          "type": "boolean"
+        },
+        "trigger_enabled": {
+          "title": "Trigger Enabled",
+          "default": false,
+          "type": "boolean"
+        },
+        "trigger_threshold": {
+          "title": "Trigger Threshold",
+          "default": 0.1,
+          "suffix": "m/s",
+          "exclusiveMinimum": 0,
+          "type": "number"
+        },
+        "window_length_seconds": {
+          "title": "Window Length Seconds",
+          "default": 30.0,
+          "suffix": "s",
+          "minimum": 5.0,
+          "maximum": 60.0,
+          "type": "number"
+        },
+        "lowpass": {
+          "title": "Lowpass",
+          "default": 20.0,
+          "suffix": "Hz",
+          "minimum": 20.0,
+          "maximum": 200.0,
+          "type": "number"
+        },
+        "highpass": {
+          "title": "Highpass",
+          "default": 0.5,
+          "suffix": "Hz",
+          "minimum": 0.5,
+          "maximum": 20.0,
+          "type": "number"
+        }
+      }
+    },
+    "PGVMeasurement": {
+      "title": "PGVMeasurement",
+      "description": "A measurement model.\n\nMeasurements consist of `field` names, a tuple of `tags` and\nthe actual measurements. The fields have to be of type int/float/bool or str.\nA measurement needs to be attached to a `ModuleState` object.\n\nExample implementation:\n\n```python\nclass ExampleMeasurement(MeasurementModel):\n    measurement: str = \"foo_measurement\"\n    tags: Tuple[str] = (\"machine_a\",)\n\n    value_a: float\n    value_b: int\n    value_c: bool\n```",
+      "type": "object",
+      "properties": {
+        "timestamp": {
+          "title": "Timestamp",
+          "type": "string",
+          "format": "date-time"
+        },
+        "latitude": {
+          "title": "Latitude",
+          "type": "number"
+        },
+        "longitude": {
+          "title": "Longitude",
+          "type": "number"
+        },
+        "measurement": {
+          "title": "Measurement",
+          "default": "rt_peak_ground_velocity",
+          "type": "string"
+        },
+        "tags": {
+          "title": "Tags",
+          "default": {},
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
         },
         "pgv": {
           "title": "Peak ground velocity",
@@ -2055,67 +3278,244 @@
           "suffix": "m/s",
           "type": "number"
         },
-        "mod_mercalli_intensity": {
-          "title": "Modified mercalli intensity",
+        "phv": {
+          "title": "Peak horizontal velocity",
           "default": 0.0,
-          "type": "number"
-        },
-        "cwb_intensity": {
-          "title": "CWB intensity",
-          "default": 0,
-          "type": "integer"
-        },
-        "jma_intensity": {
-          "title": "JMA intensity",
-          "default": 0.0,
+          "suffix": "m/s",
           "type": "number"
         }
       }
     },
-    "PeakGroundMotionState": {
-      "title": "PeakGroundMotionState",
-      "description": "Real-time calculation of Peak Ground Acceleration (PGA).",
+    "PeakGroundVelocityState": {
+      "title": "PeakGroundVelocityState",
+      "description": "Real-time calculation of Peak Ground Velocity (PGV).",
       "type": "object",
       "properties": {
         "config": {
           "title": "Config",
           "default": {
             "enabled": true,
+            "trigger_enabled": false,
+            "trigger_threshold": 0.1,
             "window_length_seconds": 30.0,
-            "pga_lowpass": 10.0,
-            "pgv_highpass": 0.075,
-            "pga_trigger_enabled": false,
-            "pga_trigger_threshold": 0.5
+            "lowpass": 20.0,
+            "highpass": 0.5
           },
           "allOf": [
             {
-              "$ref": "#/definitions/PeakGroundMotionConfig"
+              "$ref": "#/definitions/PeakGroundVelocityConfig"
             }
           ]
         },
         "measurement": {
           "title": "Measurement",
           "default": {
-            "timestamp": "2023-03-07T09:17:51.445752+00:00",
+            "timestamp": "2024-07-04T13:07:02.115004+00:00",
             "latitude": null,
             "longitude": null,
-            "measurement": "rt_peak_ground_motion",
+            "measurement": "rt_peak_ground_velocity",
             "tags": {
-              "uid": "SUB54I40",
+              "uid": "",
               "platform": "unknown"
             },
-            "pga": 0.0,
-            "pha": 0.0,
             "pgv": 0.0,
-            "mod_mercalli_intensity": 0.0,
-            "cwb_intensity": 0,
-            "jma_intensity": 0.0
+            "phv": 0.0
           },
           "allOf": [
             {
-              "$ref": "#/definitions/PGMMeasurement"
+              "$ref": "#/definitions/PGVMeasurement"
             }
           ]
+        }
+      }
+    },
+    "PhaseNetConfig": {
+      "title": "PhaseNetConfig",
+      "description": "A config model based on pydantic. All parameters must have defaults.\n\nExample implementation:\n\n```python\nclass MyConfig(ModuleConfig):\n    a: bool = True\n    b: float = 1.0\n```",
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "title": "Enabled",
+          "default": false,
+          "type": "boolean"
+        },
+        "model": {
+          "title": "Model",
+          "default": "original",
+          "type": "string"
+        },
+        "P_threshold": {
+          "title": "P Threshold",
+          "default": 0.3,
+          "minimum": 0.05,
+          "maximum": 1.0,
+          "type": "number"
+        },
+        "S_threshold": {
+          "title": "S Threshold",
+          "default": 0.3,
+          "minimum": 0.05,
+          "maximum": 1.0,
+          "type": "number"
+        },
+        "detection_interval": {
+          "title": "Detection Interval",
+          "default": 1.0,
+          "minimum": 0.2,
+          "maximum": 29.0,
+          "type": "number"
+        },
+        "detection_same_epsilon_seconds": {
+          "title": "Detection Same Epsilon Seconds",
+          "default": 1.0,
+          "minimum": 0.1,
+          "maximum": 2.0,
+          "type": "number"
+        },
+        "trigger_enabled": {
+          "title": "Trigger Enabled",
+          "default": false,
+          "type": "boolean"
+        }
+      }
+    },
+    "ModelArgs": {
+      "title": "ModelArgs",
+      "type": "object",
+      "properties": {
+        "P_threshold": {
+          "title": "P Threshold",
+          "type": "number"
+        },
+        "S_threshold": {
+          "title": "S Threshold",
+          "type": "number"
+        },
+        "blinding": {
+          "title": "Blinding",
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            }
+          ]
+        },
+        "normalization": {
+          "title": "Normalization",
+          "enum": [
+            "std",
+            "peak"
+          ],
+          "type": "string"
+        },
+        "vertical_first": {
+          "title": "Vertical First",
+          "type": "boolean"
+        },
+        "noise_index": {
+          "title": "Noise Index",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "P_threshold",
+        "S_threshold",
+        "blinding",
+        "normalization",
+        "vertical_first",
+        "noise_index"
+      ]
+    },
+    "ModelMetaData": {
+      "title": "ModelMetaData",
+      "type": "object",
+      "properties": {
+        "model_name": {
+          "title": "Model Name",
+          "type": "string"
+        },
+        "version": {
+          "title": "Version",
+          "default": 1,
+          "type": "integer"
+        },
+        "docstring": {
+          "title": "Docstring",
+          "type": "string"
+        },
+        "packed": {
+          "title": "Packed",
+          "type": "string",
+          "format": "date-time"
+        },
+        "model_args": {
+          "$ref": "#/definitions/ModelArgs"
+        },
+        "filename": {
+          "title": "Filename",
+          "default": "",
+          "type": "string"
+        }
+      },
+      "required": [
+        "model_name",
+        "docstring",
+        "packed",
+        "model_args"
+      ]
+    },
+    "PhaseNetState": {
+      "title": "PhaseNetState",
+      "description": "Reflects a module's state. Based on pydantic.\n\nExample implementation:\n\n```python\nclass MyModuleState(ModuleState):\n    config: MyConfig = MyConfig()\n\n    value_a: str = \"\"\n    value_b: int = \"\"\n    time: datetime = Field(defautl_factory=datetime.now)\n```",
+      "type": "object",
+      "properties": {
+        "config": {
+          "title": "Config",
+          "default": {
+            "enabled": false,
+            "model": "original",
+            "P_threshold": 0.3,
+            "S_threshold": 0.3,
+            "detection_interval": 1.0,
+            "detection_same_epsilon_seconds": 1.0,
+            "trigger_enabled": false
+          },
+          "allOf": [
+            {
+              "$ref": "#/definitions/PhaseNetConfig"
+            }
+          ]
+        },
+        "current_model": {
+          "$ref": "#/definitions/ModelMetaData"
+        },
+        "available_models": {
+          "title": "Available Models",
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ModelMetaData"
+          }
+        },
+        "P_detections": {
+          "title": "P Detections",
+          "default": 0,
+          "type": "integer"
+        },
+        "S_detections": {
+          "title": "S Detections",
+          "default": 0,
+          "type": "integer"
+        },
+        "inference_wallclock": {
+          "title": "Inference Wallclock",
+          "default": 0.0,
+          "type": "number"
         }
       }
     },
@@ -2304,12 +3704,12 @@
         "stats": {
           "title": "Stats",
           "default": {
-            "timestamp": "2023-03-07T09:17:51.415085+00:00",
+            "timestamp": "2024-07-04T13:07:02.066204+00:00",
             "latitude": null,
             "longitude": null,
             "measurement": "ringbuffer",
             "tags": {
-              "uid": "SUB54I40",
+              "uid": "",
               "platform": "unknown"
             },
             "ready": false,
@@ -2456,12 +3856,12 @@
         "measurement": {
           "title": "Measurement",
           "default": {
-            "timestamp": "2023-03-07T09:17:51.455563+00:00",
+            "timestamp": "2024-07-04T13:07:03.007773+00:00",
             "latitude": null,
             "longitude": null,
             "measurement": "sta_lta",
             "tags": {
-              "uid": "SUB54I40",
+              "uid": "",
               "platform": "unknown"
             },
             "sta_lta": 0.0
@@ -2503,6 +3903,11 @@
           "minimum": 50,
           "maximum": 1000,
           "type": "integer"
+        },
+        "fill_records": {
+          "title": "Fill Records",
+          "default": true,
+          "type": "boolean"
         }
       }
     },
@@ -2569,6 +3974,34 @@
         }
       }
     },
+    "SeedLinkClientStats": {
+      "title": "SeedLinkClientStats",
+      "type": "object",
+      "properties": {
+        "remote": {
+          "title": "Remote",
+          "type": "string"
+        },
+        "bytes_sent": {
+          "title": "Bytes Sent",
+          "type": "integer"
+        },
+        "last_command": {
+          "title": "Last Command",
+          "type": "string"
+        },
+        "connected": {
+          "title": "Connected",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "remote",
+        "bytes_sent",
+        "last_command",
+        "connected"
+      ]
+    },
     "SeedLinkServerState": {
       "title": "SeedLinkServerState",
       "description": "Reflects a module's state. Based on pydantic.\n\nExample implementation:\n\n```python\nclass MyModuleState(ModuleState):\n    config: MyConfig = MyConfig()\n\n    value_a: str = \"\"\n    value_b: int = \"\"\n    time: datetime = Field(defautl_factory=datetime.now)\n```",
@@ -2580,7 +4013,8 @@
             "enabled": false,
             "host": "0.0.0.0",
             "port": 18000,
-            "nsamples": 50
+            "nsamples": 50,
+            "fill_records": true
           },
           "allOf": [
             {
@@ -2591,12 +4025,12 @@
         "stats": {
           "title": "Stats",
           "default": {
-            "timestamp": "2023-03-07T09:17:51.184306+00:00",
+            "timestamp": "2024-07-04T13:07:01.875153+00:00",
             "latitude": null,
             "longitude": null,
             "measurement": "seedlink_server",
             "tags": {
-              "uid": "SUB54I40",
+              "uid": "",
               "platform": "unknown"
             },
             "latency": 0.0,
@@ -2611,6 +4045,14 @@
               "$ref": "#/definitions/SeedLinkServerStatistics"
             }
           ]
+        },
+        "clients": {
+          "title": "Clients",
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/SeedLinkClientStats"
+          }
         }
       }
     },
@@ -2876,12 +4318,12 @@
         "environment": {
           "title": "Environment",
           "default": {
-            "timestamp": "2023-03-07T09:17:51.189377+00:00",
+            "timestamp": "2024-07-04T13:07:01.879239+00:00",
             "latitude": null,
             "longitude": null,
             "measurement": "system_environment",
             "tags": {
-              "uid": "SUB54I40",
+              "uid": "",
               "platform": "unknown"
             },
             "pressure": 0.0,
@@ -3358,109 +4800,6 @@
         }
       }
     },
-    "ChronyStatistics": {
-      "title": "ChronyStatistics",
-      "description": "A measurement model.\n\nMeasurements consist of `field` names, a tuple of `tags` and\nthe actual measurements. The fields have to be of type int/float/bool or str.\nA measurement needs to be attached to a `ModuleState` object.\n\nExample implementation:\n\n```python\nclass ExampleMeasurement(MeasurementModel):\n    measurement: str = \"foo_measurement\"\n    tags: Tuple[str] = (\"machine_a\",)\n\n    value_a: float\n    value_b: int\n    value_c: bool\n```",
-      "type": "object",
-      "properties": {
-        "timestamp": {
-          "title": "Timestamp",
-          "type": "string",
-          "format": "date-time"
-        },
-        "latitude": {
-          "title": "Latitude",
-          "type": "number"
-        },
-        "longitude": {
-          "title": "Longitude",
-          "type": "number"
-        },
-        "measurement": {
-          "title": "Measurement",
-          "default": "chrony",
-          "type": "string"
-        },
-        "tags": {
-          "title": "Tags",
-          "default": {},
-          "type": "object",
-          "additionalProperties": {
-            "type": "string"
-          }
-        },
-        "reference_id": {
-          "title": "Reference Id",
-          "default": "",
-          "type": "string"
-        },
-        "server_ip": {
-          "title": "Server Ip",
-          "default": "",
-          "type": "string"
-        },
-        "stratum": {
-          "title": "Stratum",
-          "default": 0,
-          "type": "integer"
-        },
-        "ref_time_utc": {
-          "title": "Ref Time Utc",
-          "default": 0.0,
-          "type": "number"
-        },
-        "system_time": {
-          "title": "System Time",
-          "default": 0.0,
-          "type": "number"
-        },
-        "last_offset": {
-          "title": "Last Offset",
-          "default": 0.0,
-          "type": "number"
-        },
-        "rms_offset": {
-          "title": "Rms Offset",
-          "default": 0.0,
-          "type": "number"
-        },
-        "frequency": {
-          "title": "Frequency",
-          "default": 0.0,
-          "type": "number"
-        },
-        "residual_freq": {
-          "title": "Residual Freq",
-          "default": 0.0,
-          "type": "number"
-        },
-        "skew": {
-          "title": "Skew",
-          "default": 0.0,
-          "type": "number"
-        },
-        "root_delay": {
-          "title": "Root Delay",
-          "default": 0.0,
-          "type": "number"
-        },
-        "root_dispersion": {
-          "title": "Root Dispersion",
-          "default": 0.0,
-          "type": "number"
-        },
-        "update_interval": {
-          "title": "Update Interval",
-          "default": 0.0,
-          "type": "number"
-        },
-        "leap_status": {
-          "title": "Leap Status",
-          "default": "",
-          "type": "string"
-        }
-      }
-    },
     "KernelStatistics": {
       "title": "KernelStatistics",
       "description": "A measurement model.\n\nMeasurements consist of `field` names, a tuple of `tags` and\nthe actual measurements. The fields have to be of type int/float/bool or str.\nA measurement needs to be attached to a `ModuleState` object.\n\nExample implementation:\n\n```python\nclass ExampleMeasurement(MeasurementModel):\n    measurement: str = \"foo_measurement\"\n    tags: Tuple[str] = (\"machine_a\",)\n\n    value_a: float\n    value_b: int\n    value_c: bool\n```",
@@ -3554,7 +4893,7 @@
         },
         "software_version": {
           "title": "Software Version",
-          "default": "0.3.0+f102e7d",
+          "default": "1.5.1+02f535ba",
           "type": "string"
         },
         "boot_time": {
@@ -3565,12 +4904,12 @@
         "memory_stats": {
           "title": "Memory Stats",
           "default": {
-            "timestamp": "2023-03-07T09:17:51.204524+00:00",
+            "timestamp": "2024-07-04T13:07:01.895062+00:00",
             "latitude": null,
             "longitude": null,
             "measurement": "memory",
             "tags": {
-              "uid": "SUB54I40",
+              "uid": "",
               "platform": "unknown"
             },
             "total": 0,
@@ -3594,12 +4933,12 @@
         "cpu_stats": {
           "title": "Cpu Stats",
           "default": {
-            "timestamp": "2023-03-07T09:17:51.204582+00:00",
+            "timestamp": "2024-07-04T13:07:01.895138+00:00",
             "latitude": null,
             "longitude": null,
             "measurement": "cpu",
             "tags": {
-              "uid": "SUB54I40",
+              "uid": "",
               "platform": "unknown"
             },
             "user": 0.0,
@@ -3624,12 +4963,12 @@
         "process_memory_stats": {
           "title": "Process Memory Stats",
           "default": {
-            "timestamp": "2023-03-07T09:17:51.204608+00:00",
+            "timestamp": "2024-07-04T13:07:01.895163+00:00",
             "latitude": null,
             "longitude": null,
             "measurement": "process_memory",
             "tags": {
-              "uid": "SUB54I40",
+              "uid": "",
               "platform": "unknown"
             },
             "rss": 0,
@@ -3652,12 +4991,12 @@
         "process_stats": {
           "title": "Process Stats",
           "default": {
-            "timestamp": "2023-03-07T09:17:51.204630+00:00",
+            "timestamp": "2024-07-04T13:07:01.895183+00:00",
             "latitude": null,
             "longitude": null,
             "measurement": "process",
             "tags": {
-              "uid": "SUB54I40",
+              "uid": "",
               "platform": "unknown"
             },
             "pid": 0,
@@ -3676,12 +5015,12 @@
         "disk_stats": {
           "title": "Disk Stats",
           "default": {
-            "timestamp": "2023-03-07T09:17:51.204650+00:00",
+            "timestamp": "2024-07-04T13:07:01.895201+00:00",
             "latitude": null,
             "longitude": null,
             "measurement": "disk",
             "tags": {
-              "uid": "SUB54I40",
+              "uid": "",
               "platform": "unknown"
             },
             "total": 0,
@@ -3698,12 +5037,12 @@
         "network_stats": {
           "title": "Network Stats",
           "default": {
-            "timestamp": "2023-03-07T09:17:51.204668+00:00",
+            "timestamp": "2024-07-04T13:07:01.895219+00:00",
             "latitude": null,
             "longitude": null,
             "measurement": "network",
             "tags": {
-              "uid": "SUB54I40",
+              "uid": "",
               "platform": "unknown"
             },
             "bytes_sent": 0,
@@ -3723,47 +5062,15 @@
             }
           ]
         },
-        "chrony_stats": {
-          "title": "Chrony Stats",
-          "default": {
-            "timestamp": "2023-03-07T09:17:51.204691+00:00",
-            "latitude": null,
-            "longitude": null,
-            "measurement": "chrony",
-            "tags": {
-              "uid": "SUB54I40",
-              "platform": "unknown"
-            },
-            "reference_id": "",
-            "server_ip": "",
-            "stratum": 0,
-            "ref_time_utc": 0.0,
-            "system_time": 0.0,
-            "last_offset": 0.0,
-            "rms_offset": 0.0,
-            "frequency": 0.0,
-            "residual_freq": 0.0,
-            "skew": 0.0,
-            "root_delay": 0.0,
-            "root_dispersion": 0.0,
-            "update_interval": 0.0,
-            "leap_status": ""
-          },
-          "allOf": [
-            {
-              "$ref": "#/definitions/ChronyStatistics"
-            }
-          ]
-        },
         "kernel_stats": {
           "title": "Kernel Stats",
           "default": {
-            "timestamp": "2023-03-07T09:17:51.204712+00:00",
+            "timestamp": "2024-07-04T13:07:01.895237+00:00",
             "latitude": null,
             "longitude": null,
             "measurement": "kernel",
             "tags": {
-              "uid": "SUB54I40",
+              "uid": "",
               "platform": "unknown"
             },
             "load1": 0.0,
@@ -3896,12 +5203,12 @@
         "power": {
           "title": "Power",
           "default": {
-            "timestamp": "2023-03-07T09:17:51.208061+00:00",
+            "timestamp": "2024-07-04T13:07:01.898164+00:00",
             "latitude": null,
             "longitude": null,
             "measurement": "system_power",
             "tags": {
-              "uid": "SUB54I40",
+              "uid": "",
               "platform": "unknown"
             },
             "supply_voltage": 0.0,
@@ -3916,31 +5223,181 @@
         }
       }
     },
-    "TimeMonitorConfig": {
-      "title": "TimeMonitorConfig",
-      "description": "A config model based on pydantic. All parameters must have defaults.\n\nExample implementation:\n\n```python\nclass MyConfig(ModuleConfig):\n    a: bool = True\n    b: float = 1.0\n```",
+    "ChronyStatistics": {
+      "title": "ChronyStatistics",
+      "description": "A measurement model.\n\nMeasurements consist of `field` names, a tuple of `tags` and\nthe actual measurements. The fields have to be of type int/float/bool or str.\nA measurement needs to be attached to a `ModuleState` object.\n\nExample implementation:\n\n```python\nclass ExampleMeasurement(MeasurementModel):\n    measurement: str = \"foo_measurement\"\n    tags: Tuple[str] = (\"machine_a\",)\n\n    value_a: float\n    value_b: int\n    value_c: bool\n```",
       "type": "object",
       "properties": {
-        "enabled": {
-          "title": "Enabled",
-          "default": true,
-          "type": "boolean"
+        "timestamp": {
+          "title": "Timestamp",
+          "type": "string",
+          "format": "date-time"
         },
-        "blink_interval": {
-          "title": "Blink Interval",
-          "default": 5.0,
-          "minimum": 1.0,
-          "maximum": 120.0,
+        "latitude": {
+          "title": "Latitude",
           "type": "number"
         },
-        "flash_duration": {
-          "title": "Flash Duration",
-          "default": 0.1,
-          "minimum": 0.05,
-          "maximum": 1.0,
+        "longitude": {
+          "title": "Longitude",
           "type": "number"
+        },
+        "measurement": {
+          "title": "Measurement",
+          "default": "chrony",
+          "type": "string"
+        },
+        "tags": {
+          "title": "Tags",
+          "default": {},
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "reference_id": {
+          "title": "Reference Id",
+          "default": "",
+          "type": "string"
+        },
+        "server_ip": {
+          "title": "Server Ip",
+          "default": "",
+          "type": "string"
+        },
+        "stratum": {
+          "title": "Stratum",
+          "default": 0,
+          "type": "integer"
+        },
+        "ref_time_utc": {
+          "title": "Ref Time Utc",
+          "default": 0.0,
+          "type": "number"
+        },
+        "system_time": {
+          "title": "System Time",
+          "default": 0.0,
+          "type": "number"
+        },
+        "last_offset": {
+          "title": "Last Offset",
+          "default": 0.0,
+          "type": "number"
+        },
+        "rms_offset": {
+          "title": "Rms Offset",
+          "default": 0.0,
+          "type": "number"
+        },
+        "frequency": {
+          "title": "Frequency",
+          "default": 0.0,
+          "type": "number"
+        },
+        "residual_freq": {
+          "title": "Residual Freq",
+          "default": 0.0,
+          "type": "number"
+        },
+        "skew": {
+          "title": "Skew",
+          "default": 0.0,
+          "type": "number"
+        },
+        "root_delay": {
+          "title": "Root Delay",
+          "default": 0.0,
+          "type": "number"
+        },
+        "root_dispersion": {
+          "title": "Root Dispersion",
+          "default": 0.0,
+          "type": "number"
+        },
+        "update_interval": {
+          "title": "Update Interval",
+          "default": 0.0,
+          "type": "number"
+        },
+        "leap_status": {
+          "title": "Leap Status",
+          "default": "",
+          "type": "string"
         }
       }
+    },
+    "ChronySource": {
+      "title": "ChronySource",
+      "type": "object",
+      "properties": {
+        "source": {
+          "title": "Source",
+          "enum": [
+            "server",
+            "peer",
+            "local"
+          ],
+          "type": "string"
+        },
+        "selection_state": {
+          "title": "Selection State",
+          "enum": [
+            "best",
+            "contributor",
+            "considered",
+            "falseticker",
+            "high_variability",
+            "not_considered"
+          ],
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "stratum": {
+          "title": "Stratum",
+          "type": "integer"
+        },
+        "poll_interval": {
+          "title": "Poll Interval",
+          "type": "number",
+          "format": "time-delta"
+        },
+        "reach": {
+          "title": "Reach",
+          "type": "integer"
+        },
+        "last_received": {
+          "title": "Last Received",
+          "type": "number",
+          "format": "time-delta"
+        },
+        "last_sample": {
+          "title": "Last Sample",
+          "type": "number"
+        },
+        "offset": {
+          "title": "Offset",
+          "type": "number"
+        },
+        "error_margin": {
+          "title": "Error Margin",
+          "type": "number"
+        }
+      },
+      "required": [
+        "source",
+        "selection_state",
+        "name",
+        "stratum",
+        "poll_interval",
+        "reach",
+        "last_received",
+        "last_sample",
+        "offset",
+        "error_margin"
+      ]
     },
     "TimeMonitorState": {
       "title": "TimeMonitorState",
@@ -3949,14 +5406,125 @@
       "properties": {
         "config": {
           "title": "Config",
+          "default": {},
+          "allOf": [
+            {
+              "$ref": "#/definitions/ModuleConfig"
+            }
+          ]
+        },
+        "chrony_stats": {
+          "title": "Chrony Stats",
           "default": {
-            "enabled": true,
-            "blink_interval": 5.0,
-            "flash_duration": 0.1
+            "timestamp": "2026-11-02T23:59:01.497985+00:00",
+            "latitude": null,
+            "longitude": null,
+            "measurement": "chrony",
+            "tags": {
+              "uid": "",
+              "platform": "unknown"
+            },
+            "reference_id": "",
+            "server_ip": "",
+            "stratum": 0,
+            "ref_time_utc": 0.0,
+            "system_time": 0.0,
+            "last_offset": 0.0,
+            "rms_offset": 0.0,
+            "frequency": 0.0,
+            "residual_freq": 0.0,
+            "skew": 0.0,
+            "root_delay": 0.0,
+            "root_dispersion": 0.0,
+            "update_interval": 0.0,
+            "leap_status": ""
           },
           "allOf": [
             {
-              "$ref": "#/definitions/TimeMonitorConfig"
+              "$ref": "#/definitions/ChronyStatistics"
+            }
+          ]
+        },
+        "rtc_data": {
+          "title": "Rtc Data",
+          "default": {
+            "timestamp": "2026-11-02T23:59:01.498070+00:00",
+            "latitude": null,
+            "longitude": null,
+            "measurement": "rtc_data",
+            "tags": {
+              "uid": "",
+              "platform": "unknown"
+            },
+            "reference_time": 0.0,
+            "n_samples": 0,
+            "n_runs": 0,
+            "sample_span_seconds": 0,
+            "rtc_fast_seconds": 0.0,
+            "rtc_gain_ppm": 0.0
+          },
+          "allOf": [
+            {
+              "$ref": "#/definitions/RTCData"
+            }
+          ]
+        },
+        "chrony_sources": {
+          "title": "Chrony Sources",
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ChronySource"
+          }
+        },
+        "synchronized": {
+          "title": "Synchronized",
+          "default": false,
+          "type": "boolean"
+        },
+        "has_rtc": {
+          "title": "Has Rtc",
+          "default": false,
+          "type": "boolean"
+        },
+        "gnss_timing": {
+          "title": "Gnss Timing",
+          "default": "unknown",
+          "enum": [
+            "good",
+            "degraded",
+            "bad",
+            "unavailable",
+            "unknown"
+          ],
+          "type": "string"
+        },
+        "gnss_timing_reason": {
+          "title": "Gnss Timing Reason",
+          "default": "",
+          "type": "string"
+        },
+        "gnss_timing_stats": {
+          "title": "Gnss Timing Stats",
+          "default": {
+            "timestamp": "2026-11-02T23:59:01.498099+00:00",
+            "latitude": null,
+            "longitude": null,
+            "measurement": "gnss_timing",
+            "tags": {
+              "uid": "",
+              "platform": "unknown"
+            },
+            "health": "unknown",
+            "pps_selected": false,
+            "pps_offset": 0.0,
+            "pps_reach": 0,
+            "nmea_offset": 0.0,
+            "nmea_reach": 0
+          },
+          "allOf": [
+            {
+              "$ref": "#/definitions/GnssTimingStats"
             }
           ]
         }
@@ -4092,7 +5660,10 @@
           "default": 100,
           "enum": [
             100,
-            200
+            200,
+            250,
+            400,
+            500
           ],
           "type": "integer"
         }
@@ -4172,13 +5743,13 @@
         "stats": {
           "title": "Stats",
           "default": {
-            "timestamp": "2023-03-07T09:17:51.462796+00:00",
+            "timestamp": "2024-07-04T13:07:03.018966+00:00",
             "latitude": null,
             "longitude": null,
             "measurement": "sensor",
             "tags": {
               "sensor": "virtual",
-              "uid": "SUB54I40",
+              "uid": "",
               "platform": "unknown"
             },
             "active": false,
@@ -4297,13 +5868,6 @@
           ],
           "type": "integer"
         },
-        "time_length": {
-          "title": "Time Length",
-          "default": 600,
-          "suffix": "s",
-          "maximum": 86400,
-          "type": "integer"
-        },
         "max_archive_size_percent": {
           "title": "Max Archive Size Percent",
           "default": 90.0,
@@ -4314,7 +5878,7 @@
         },
         "data_path": {
           "title": "Data Path",
-          "default": "/home/king/quakesaver_data/mseed_data",
+          "default": "/home/marius/quakesaver_data/mseed_data",
           "type": "string",
           "format": "path"
         }
@@ -4383,9 +5947,8 @@
           "default": {
             "enabled": false,
             "record_length": 4096,
-            "time_length": 600,
             "max_archive_size_percent": 90.0,
-            "data_path": "/home/king/quakesaver_data/mseed_data"
+            "data_path": "/home/marius/quakesaver_data/mseed_data"
           },
           "allOf": [
             {
@@ -4396,12 +5959,12 @@
         "stats": {
           "title": "Stats",
           "default": {
-            "timestamp": "2023-03-07T09:17:51.417303+00:00",
+            "timestamp": "2024-07-04T13:07:02.068434+00:00",
             "latitude": null,
             "longitude": null,
             "measurement": "waveform_archive",
             "tags": {
-              "uid": "SUB54I40",
+              "uid": "",
               "platform": "unknown"
             },
             "disk_total_bytes": 0,
@@ -4504,12 +6067,12 @@
         "stats": {
           "title": "Stats",
           "default": {
-            "timestamp": "2023-03-07T09:17:51.420465+00:00",
+            "timestamp": "2024-07-04T13:07:02.072165+00:00",
             "latitude": null,
             "longitude": null,
             "measurement": "waveform_dispatcher",
             "tags": {
-              "uid": "SUB54I40",
+              "uid": "",
               "platform": "unknown"
             },
             "served_requests": 0,
@@ -4614,12 +6177,12 @@
         "measurement": {
           "title": "Measurement",
           "default": {
-            "timestamp": "2023-03-07T09:17:51.452541+00:00",
+            "timestamp": "2024-07-04T13:07:03.004547+00:00",
             "latitude": null,
             "longitude": null,
             "measurement": "waveform_polarisation",
             "tags": {
-              "uid": "SUB54I40",
+              "uid": "",
               "platform": "unknown"
             }
           },
@@ -4649,6 +6212,76 @@
           "title": "Activated",
           "default": false,
           "type": "boolean"
+        }
+      }
+    },
+    "WireguardConfig": {
+      "title": "WireguardConfig",
+      "description": "A config model based on pydantic. All parameters must have defaults.\n\nExample implementation:\n\n```python\nclass MyConfig(ModuleConfig):\n    a: bool = True\n    b: float = 1.0\n```",
+      "type": "object",
+      "properties": {
+        "enabled_interfaces": {
+          "title": "Enabled Interfaces",
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "WireguardTunnelConfig": {
+      "title": "WireguardTunnelConfig",
+      "type": "object",
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "address": {
+          "title": "Address",
+          "type": "string"
+        },
+        "endpoint": {
+          "title": "Endpoint",
+          "type": "string"
+        },
+        "enabled": {
+          "title": "Enabled",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name",
+        "address",
+        "endpoint",
+        "enabled"
+      ]
+    },
+    "WireguardState": {
+      "title": "WireguardState",
+      "description": "Reflects a module's state. Based on pydantic.\n\nExample implementation:\n\n```python\nclass MyModuleState(ModuleState):\n    config: MyConfig = MyConfig()\n\n    value_a: str = \"\"\n    value_b: int = \"\"\n    time: datetime = Field(defautl_factory=datetime.now)\n```",
+      "type": "object",
+      "properties": {
+        "config": {
+          "title": "Config",
+          "default": {
+            "enabled_interfaces": []
+          },
+          "allOf": [
+            {
+              "$ref": "#/definitions/WireguardConfig"
+            }
+          ]
+        },
+        "tunnels": {
+          "title": "Tunnels",
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/WireguardTunnelConfig"
+          }
         }
       }
     },
@@ -4702,6 +6335,876 @@
               "$ref": "#/definitions/ZMQStreamConfig"
             }
           ]
+        }
+      }
+    },
+    "GnssTimingStats": {
+      "title": "GnssTimingStats",
+      "description": "A measurement model.\n\nMeasurements consist of `field` names, a tuple of `tags` and\nthe actual measurements. The fields have to be of type int/float/bool or str.\nA measurement needs to be attached to a `ModuleState` object.\n\nExample implementation:\n\n```python\nclass ExampleMeasurement(MeasurementModel):\n    measurement: str = \"foo_measurement\"\n    tags: Tuple[str] = (\"machine_a\",)\n\n    value_a: float\n    value_b: int\n    value_c: bool\n```",
+      "type": "object",
+      "properties": {
+        "timestamp": {
+          "title": "Timestamp",
+          "type": "string",
+          "format": "date-time"
+        },
+        "latitude": {
+          "title": "Latitude",
+          "type": "number"
+        },
+        "longitude": {
+          "title": "Longitude",
+          "type": "number"
+        },
+        "measurement": {
+          "title": "Measurement",
+          "default": "gnss_timing",
+          "type": "string"
+        },
+        "tags": {
+          "title": "Tags",
+          "default": {},
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "health": {
+          "title": "Health",
+          "default": "unknown",
+          "type": "string"
+        },
+        "pps_selected": {
+          "title": "Pps Selected",
+          "default": false,
+          "type": "boolean"
+        },
+        "pps_offset": {
+          "title": "Pps Offset",
+          "default": 0.0,
+          "type": "number"
+        },
+        "pps_reach": {
+          "title": "Pps Reach",
+          "default": 0,
+          "type": "integer"
+        },
+        "nmea_offset": {
+          "title": "Nmea Offset",
+          "default": 0.0,
+          "type": "number"
+        },
+        "nmea_reach": {
+          "title": "Nmea Reach",
+          "default": 0,
+          "type": "integer"
+        }
+      }
+    },
+    "RTCData": {
+      "title": "RTCData",
+      "description": "A measurement model.\n\nMeasurements consist of `field` names, a tuple of `tags` and\nthe actual measurements. The fields have to be of type int/float/bool or str.\nA measurement needs to be attached to a `ModuleState` object.\n\nExample implementation:\n\n```python\nclass ExampleMeasurement(MeasurementModel):\n    measurement: str = \"foo_measurement\"\n    tags: Tuple[str] = (\"machine_a\",)\n\n    value_a: float\n    value_b: int\n    value_c: bool\n```",
+      "type": "object",
+      "properties": {
+        "timestamp": {
+          "title": "Timestamp",
+          "type": "string",
+          "format": "date-time"
+        },
+        "latitude": {
+          "title": "Latitude",
+          "type": "number"
+        },
+        "longitude": {
+          "title": "Longitude",
+          "type": "number"
+        },
+        "measurement": {
+          "title": "Measurement",
+          "default": "rtc_data",
+          "type": "string"
+        },
+        "tags": {
+          "title": "Tags",
+          "default": {},
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "reference_time": {
+          "title": "Reference Time",
+          "default": 0.0,
+          "type": "number"
+        },
+        "n_samples": {
+          "title": "N Samples",
+          "default": 0,
+          "type": "integer"
+        },
+        "n_runs": {
+          "title": "N Runs",
+          "default": 0,
+          "type": "integer"
+        },
+        "sample_span_seconds": {
+          "title": "Sample Span Seconds",
+          "default": 0,
+          "type": "integer"
+        },
+        "rtc_fast_seconds": {
+          "title": "Rtc Fast Seconds",
+          "default": 0.0,
+          "type": "number"
+        },
+        "rtc_gain_ppm": {
+          "title": "Rtc Gain Ppm",
+          "default": 0.0,
+          "type": "number"
+        }
+      }
+    },
+    "TiltMeasurement": {
+      "title": "TiltMeasurement",
+      "description": "A measurement model.\n\nMeasurements consist of `field` names, a tuple of `tags` and\nthe actual measurements. The fields have to be of type int/float/bool or str.\nA measurement needs to be attached to a `ModuleState` object.\n\nExample implementation:\n\n```python\nclass ExampleMeasurement(MeasurementModel):\n    measurement: str = \"foo_measurement\"\n    tags: Tuple[str] = (\"machine_a\",)\n\n    value_a: float\n    value_b: int\n    value_c: bool\n```",
+      "type": "object",
+      "properties": {
+        "timestamp": {
+          "title": "Timestamp",
+          "type": "string",
+          "format": "date-time"
+        },
+        "latitude": {
+          "title": "Latitude",
+          "type": "number"
+        },
+        "longitude": {
+          "title": "Longitude",
+          "type": "number"
+        },
+        "measurement": {
+          "title": "Measurement",
+          "default": "tilt",
+          "type": "string"
+        },
+        "tags": {
+          "title": "Tags",
+          "default": {},
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "valid": {
+          "title": "Valid",
+          "default": false,
+          "type": "boolean"
+        },
+        "level": {
+          "title": "Level",
+          "default": false,
+          "type": "boolean"
+        },
+        "tilt": {
+          "title": "Tilt",
+          "default": 0.0,
+          "type": "number"
+        },
+        "tilt_x": {
+          "title": "Tilt X",
+          "default": 0.0,
+          "type": "number"
+        },
+        "tilt_y": {
+          "title": "Tilt Y",
+          "default": 0.0,
+          "type": "number"
+        },
+        "g_norm": {
+          "title": "G Norm",
+          "default": 0.0,
+          "type": "number"
+        },
+        "std_mg": {
+          "title": "Std Mg",
+          "default": 0.0,
+          "type": "number"
+        },
+        "temperature": {
+          "title": "Temperature",
+          "default": 0.0,
+          "type": "number"
+        },
+        "relative": {
+          "title": "Relative",
+          "default": false,
+          "type": "boolean"
+        },
+        "change": {
+          "title": "Change",
+          "default": 0.0,
+          "type": "number"
+        },
+        "change_1": {
+          "title": "Change 1",
+          "default": 0.0,
+          "type": "number"
+        },
+        "change_2": {
+          "title": "Change 2",
+          "default": 0.0,
+          "type": "number"
+        }
+      }
+    },
+    "TiltMonitorConfig": {
+      "title": "TiltMonitorConfig",
+      "description": "Tilt from the mean acceleration of a window; `max_tilt` is the level limit.",
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "title": "Enabled",
+          "default": true,
+          "type": "boolean"
+        },
+        "window_length_seconds": {
+          "title": "Window Length Seconds",
+          "default": 30.0,
+          "suffix": "s",
+          "minimum": 5.0,
+          "maximum": 300.0,
+          "type": "number"
+        },
+        "max_tilt": {
+          "title": "Max Tilt",
+          "default": 2.0,
+          "suffix": "\u00b0",
+          "minimum": 0.1,
+          "maximum": 90.0,
+          "type": "number"
+        },
+        "max_std_mg": {
+          "title": "Max Std Mg",
+          "default": 5.0,
+          "suffix": "mg",
+          "minimum": 0.1,
+          "maximum": 1000.0,
+          "type": "number"
+        },
+        "zero_x": {
+          "title": "Zero X",
+          "default": 0.0,
+          "suffix": "\u00b0",
+          "minimum": -10.0,
+          "maximum": 10.0,
+          "type": "number"
+        },
+        "zero_y": {
+          "title": "Zero Y",
+          "default": 0.0,
+          "suffix": "\u00b0",
+          "minimum": -10.0,
+          "maximum": 10.0,
+          "type": "number"
+        },
+        "max_change": {
+          "title": "Max Change",
+          "default": 0.1,
+          "suffix": "\u00b0",
+          "minimum": 0.001,
+          "maximum": 45.0,
+          "type": "number"
+        },
+        "baseline_x": {
+          "title": "Baseline X",
+          "default": 0.0,
+          "type": "number"
+        },
+        "baseline_y": {
+          "title": "Baseline Y",
+          "default": 0.0,
+          "type": "number"
+        },
+        "baseline_z": {
+          "title": "Baseline Z",
+          "default": 0.0,
+          "type": "number"
+        },
+        "baseline_time": {
+          "title": "Baseline Time",
+          "default": 0.0,
+          "type": "number"
+        }
+      }
+    },
+    "TiltMonitorState": {
+      "title": "TiltMonitorState",
+      "description": "Sensor tilt measured with the MEMS accelerometer (ADXL355).",
+      "type": "object",
+      "properties": {
+        "config": {
+          "title": "Config",
+          "default": {
+            "enabled": true,
+            "window_length_seconds": 30.0,
+            "max_tilt": 2.0,
+            "max_std_mg": 5.0,
+            "zero_x": 0.0,
+            "zero_y": 0.0,
+            "max_change": 0.1,
+            "baseline_x": 0.0,
+            "baseline_y": 0.0,
+            "baseline_z": 0.0,
+            "baseline_time": 0.0
+          },
+          "allOf": [
+            {
+              "$ref": "#/definitions/TiltMonitorConfig"
+            }
+          ]
+        },
+        "measurement": {
+          "$ref": "#/definitions/TiltMeasurement"
+        },
+        "available": {
+          "title": "Available",
+          "default": false,
+          "type": "boolean"
+        },
+        "sensor": {
+          "title": "Sensor",
+          "default": "",
+          "type": "string"
+        },
+        "status": {
+          "title": "Status",
+          "default": "unknown",
+          "enum": [
+            "unknown",
+            "level",
+            "tilted",
+            "inverted",
+            "unsteady",
+            "stable",
+            "changed"
+          ],
+          "type": "string"
+        },
+        "baselining": {
+          "title": "Baselining",
+          "default": false,
+          "type": "boolean"
+        }
+      }
+    },
+    "LevelingAssistantConfig": {
+      "title": "LevelingAssistantConfig",
+      "description": "Leveling the HiDRA frame on its three screws with LED and UI guidance.",
+      "type": "object",
+      "properties": {
+        "tolerance": {
+          "title": "Tolerance",
+          "default": 0.5,
+          "suffix": "\u00b0",
+          "minimum": 0.1,
+          "maximum": 10.0,
+          "type": "number"
+        },
+        "timeout": {
+          "title": "Timeout",
+          "default": 600.0,
+          "suffix": "s",
+          "minimum": 30.0,
+          "maximum": 3600.0,
+          "type": "number"
+        },
+        "settle_time": {
+          "title": "Settle Time",
+          "default": 6.0,
+          "suffix": "s",
+          "minimum": 1.0,
+          "maximum": 60.0,
+          "type": "number"
+        },
+        "max_tilt_change": {
+          "title": "Max Tilt Change",
+          "default": 0.03,
+          "suffix": "\u00b0",
+          "minimum": 0.005,
+          "maximum": 1.0,
+          "type": "number"
+        },
+        "inline_distance": {
+          "title": "Inline Distance",
+          "default": 175.0,
+          "suffix": "mm",
+          "exclusiveMinimum": 0.0,
+          "type": "number"
+        },
+        "across_distance": {
+          "title": "Across Distance",
+          "default": 155.0,
+          "suffix": "mm",
+          "exclusiveMinimum": 0.0,
+          "type": "number"
+        },
+        "third_screw_side": {
+          "title": "Third Screw Side",
+          "default": "+x",
+          "enum": [
+            "+x",
+            "-x"
+          ],
+          "type": "string"
+        },
+        "thread_pitch": {
+          "title": "Thread Pitch",
+          "default": 1.25,
+          "suffix": "mm",
+          "exclusiveMinimum": 0.0,
+          "type": "number"
+        },
+        "raise_direction": {
+          "title": "Raise Direction",
+          "default": "cw",
+          "enum": [
+            "cw",
+            "ccw"
+          ],
+          "type": "string"
+        }
+      }
+    },
+    "LevelingAssistantState": {
+      "title": "LevelingAssistantState",
+      "description": "Leveling assistant: LED guidance session and its status.",
+      "type": "object",
+      "properties": {
+        "config": {
+          "title": "Config",
+          "default": {
+            "tolerance": 0.5,
+            "timeout": 600.0,
+            "settle_time": 6.0,
+            "max_tilt_change": 0.03,
+            "inline_distance": 175.0,
+            "across_distance": 155.0,
+            "third_screw_side": "+x",
+            "thread_pitch": 1.25,
+            "raise_direction": "cw"
+          },
+          "allOf": [
+            {
+              "$ref": "#/definitions/LevelingAssistantConfig"
+            }
+          ]
+        },
+        "available": {
+          "title": "Available",
+          "default": false,
+          "type": "boolean"
+        },
+        "active": {
+          "title": "Active",
+          "default": false,
+          "type": "boolean"
+        },
+        "status": {
+          "title": "Status",
+          "default": "idle",
+          "enum": [
+            "idle",
+            "adjust_y",
+            "adjust_x",
+            "settling",
+            "level"
+          ],
+          "type": "string"
+        },
+        "result": {
+          "title": "Result",
+          "default": "",
+          "enum": [
+            "",
+            "level",
+            "timeout",
+            "stopped"
+          ],
+          "type": "string"
+        },
+        "ends_at": {
+          "title": "Ends At",
+          "default": 0.0,
+          "type": "number"
+        }
+      }
+    },
+    "InfluxDBSinkConfig": {
+      "title": "InfluxDBSinkConfig",
+      "description": "InfluxDB (or Telegraf) to write line protocol to.",
+      "type": "object",
+      "properties": {
+        "url": {
+          "title": "Url",
+          "default": "",
+          "type": "string"
+        },
+        "api": {
+          "title": "Api",
+          "default": "v2",
+          "enum": [
+            "v2",
+            "v1"
+          ],
+          "type": "string"
+        },
+        "bucket": {
+          "title": "Bucket",
+          "default": "ringnes",
+          "type": "string"
+        },
+        "org": {
+          "title": "Org",
+          "default": "",
+          "type": "string"
+        },
+        "token": {
+          "title": "Token",
+          "default": "",
+          "type": "string"
+        }
+      }
+    },
+    "TimeseriesExportConfig": {
+      "title": "TimeseriesExportConfig",
+      "description": "Export all measurements every `interval` seconds to a time series database.",
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "title": "Enabled",
+          "default": false,
+          "type": "boolean"
+        },
+        "interval": {
+          "title": "Interval",
+          "default": 30.0,
+          "minimum": 1.0,
+          "maximum": 3600.0,
+          "type": "number"
+        },
+        "influxdb": {
+          "title": "Influxdb",
+          "default": {
+            "url": "",
+            "api": "v2",
+            "bucket": "ringnes",
+            "org": "",
+            "token": ""
+          },
+          "allOf": [
+            {
+              "$ref": "#/definitions/InfluxDBSinkConfig"
+            }
+          ]
+        }
+      }
+    },
+    "TimeseriesExportState": {
+      "title": "TimeseriesExportState",
+      "description": "Export of the measurements to a time series database.",
+      "type": "object",
+      "properties": {
+        "config": {
+          "title": "Config",
+          "default": {
+            "enabled": false,
+            "interval": 30.0,
+            "influxdb": {
+              "url": "",
+              "api": "v2",
+              "bucket": "ringnes",
+              "org": "",
+              "token": ""
+            }
+          },
+          "allOf": [
+            {
+              "$ref": "#/definitions/TimeseriesExportConfig"
+            }
+          ]
+        },
+        "stats": {
+          "title": "Stats",
+          "default": {
+            "timestamp": "2026-11-04T20:15:36.353515+00:00",
+            "latitude": null,
+            "longitude": null,
+            "measurement": "timeseries_export",
+            "tags": {
+              "uid": "",
+              "platform": "unknown"
+            },
+            "points_written": 0,
+            "points_dropped": 0,
+            "points_queued": 0,
+            "write_errors": 0
+          },
+          "allOf": [
+            {
+              "$ref": "#/definitions/TimeseriesExportStats"
+            }
+          ]
+        },
+        "running": {
+          "title": "Running",
+          "default": false,
+          "type": "boolean"
+        },
+        "healthy": {
+          "title": "Healthy",
+          "default": false,
+          "type": "boolean"
+        },
+        "last_write": {
+          "title": "Last Write",
+          "type": "string",
+          "format": "date-time"
+        },
+        "last_error": {
+          "title": "Last Error",
+          "default": "",
+          "type": "string"
+        }
+      }
+    },
+    "TimeseriesExportStats": {
+      "title": "TimeseriesExportStats",
+      "description": "Points of the time series export.",
+      "type": "object",
+      "properties": {
+        "timestamp": {
+          "title": "Timestamp",
+          "type": "string",
+          "format": "date-time"
+        },
+        "latitude": {
+          "title": "Latitude",
+          "type": "number"
+        },
+        "longitude": {
+          "title": "Longitude",
+          "type": "number"
+        },
+        "measurement": {
+          "title": "Measurement",
+          "default": "timeseries_export",
+          "type": "string"
+        },
+        "tags": {
+          "title": "Tags",
+          "default": {},
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "points_written": {
+          "title": "Points Written",
+          "default": 0,
+          "type": "integer"
+        },
+        "points_dropped": {
+          "title": "Points Dropped",
+          "default": 0,
+          "type": "integer"
+        },
+        "points_queued": {
+          "title": "Points Queued",
+          "default": 0,
+          "type": "integer"
+        },
+        "write_errors": {
+          "title": "Write Errors",
+          "default": 0,
+          "type": "integer"
+        }
+      }
+    },
+    "TailscaleState": {
+      "title": "TailscaleState",
+      "description": "Tailscale on this sensor, mirrored from `tailscale status`.\n\n`backend_state` is tailscale's state (NoState, NeedsLogin, NeedsMachineAuth,\nStopped, Starting, Running) or \"Unavailable\" when tailscaled cannot be\nreached. `auth_url` is set while an interactive login waits for approval.\n`ssh` is whether Tailscale SSH is on (the RunSSH preference).",
+      "type": "object",
+      "properties": {
+        "config": {
+          "title": "Config",
+          "default": {},
+          "allOf": [
+            {
+              "$ref": "#/definitions/ModuleConfig"
+            }
+          ]
+        },
+        "backend_state": {
+          "title": "Backend State",
+          "default": "NoState",
+          "type": "string"
+        },
+        "auth_url": {
+          "title": "Auth Url",
+          "default": "",
+          "type": "string"
+        },
+        "hostname": {
+          "title": "Hostname",
+          "default": "",
+          "type": "string"
+        },
+        "dns_name": {
+          "title": "Dns Name",
+          "default": "",
+          "type": "string"
+        },
+        "tailnet": {
+          "title": "Tailnet",
+          "default": "",
+          "type": "string"
+        },
+        "ips": {
+          "title": "Ips",
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "online": {
+          "title": "Online",
+          "default": false,
+          "type": "boolean"
+        },
+        "key_expiry": {
+          "title": "Key Expiry",
+          "type": "string",
+          "format": "date-time"
+        },
+        "health": {
+          "title": "Health",
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "version": {
+          "title": "Version",
+          "default": "",
+          "type": "string"
+        },
+        "ssh": {
+          "title": "Ssh",
+          "default": false,
+          "type": "boolean"
+        },
+        "busy": {
+          "title": "Busy",
+          "default": false,
+          "type": "boolean"
+        },
+        "error": {
+          "title": "Error",
+          "default": "",
+          "type": "string"
+        }
+      }
+    },
+    "AnalyticsConfig": {
+      "title": "AnalyticsConfig",
+      "description": "A config model based on pydantic. All parameters must have defaults.\n\nExample implementation:\n\n```python\nclass MyConfig(ModuleConfig):\n    a: bool = True\n    b: float = 1.0\n```",
+      "type": "object",
+      "properties": {
+        "send_events": {
+          "title": "Send Events",
+          "default": true,
+          "type": "boolean"
+        }
+      }
+    },
+    "FeatureFlag": {
+      "title": "FeatureFlag",
+      "type": "object",
+      "properties": {
+        "key": {
+          "title": "Key",
+          "type": "string"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "active": {
+          "title": "Active",
+          "type": "boolean"
+        },
+        "latest": {
+          "title": "Latest",
+          "type": "boolean"
+        },
+        "known": {
+          "title": "Known",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "key",
+        "description",
+        "active",
+        "latest",
+        "known"
+      ]
+    },
+    "AnalyticsState": {
+      "title": "AnalyticsState",
+      "description": "Reflects a module's state. Based on pydantic.\n\nExample implementation:\n\n```python\nclass MyModuleState(ModuleState):\n    config: MyConfig = MyConfig()\n\n    value_a: str = \"\"\n    value_b: int = \"\"\n    time: datetime = Field(defautl_factory=datetime.now)\n```",
+      "type": "object",
+      "properties": {
+        "config": {
+          "title": "Config",
+          "default": {
+            "send_events": true
+          },
+          "allOf": [
+            {
+              "$ref": "#/definitions/AnalyticsConfig"
+            }
+          ]
+        },
+        "available": {
+          "title": "Available",
+          "default": false,
+          "type": "boolean"
+        },
+        "features": {
+          "title": "Features",
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/FeatureFlag"
+          }
+        },
+        "restart_required": {
+          "title": "Restart Required",
+          "default": false,
+          "type": "boolean"
+        },
+        "flags_fetched_at": {
+          "title": "Flags Fetched At",
+          "type": "string",
+          "format": "date-time"
+        },
+        "flags_changed_at": {
+          "title": "Flags Changed At",
+          "type": "string",
+          "format": "date-time"
         }
       }
     }

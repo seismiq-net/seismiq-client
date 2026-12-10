@@ -60,9 +60,15 @@ docs: clean
 
 # Copies of sensor_actions and sensor_configs are deleted: nothing uses the
 # first, and sensor_state already contains the config.
+#
+# The sensor state models are lenient, because the fleet runs many firmware
+# versions and the schema describes only the newest: extra fields from newer
+# firmware are kept, enum values are not checked, and every field may be missing
+# or null (pydantic v1 drops "nullable" when it writes a schema). Strict models
+# made get_sensor fail for every sensor whose state differed in one field.
 [doc("Regenerate the pydantic models from pydantic_schemas/")]
 generate_models:
     rm -f pydantic_schemas/sensor_actions.schema.json pydantic_schemas/sensor_configs.schema.json
     {{ codegen }} --input pydantic_schemas/data_products.schema.json --output {{ pkg }}/models/data_products.py
-    {{ codegen }} --input pydantic_schemas/sensor_state.schema.json --output {{ pkg }}/models/sensor_state.py
+    {{ codegen }} --extra-fields allow --ignore-enum-constraints --force-optional --input pydantic_schemas/sensor_state.schema.json --output {{ pkg }}/models/sensor_state.py
     uv run ruff format {{ pkg }}/models/data_products.py {{ pkg }}/models/sensor_state.py

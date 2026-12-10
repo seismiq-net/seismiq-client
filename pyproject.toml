@@ -25,17 +25,24 @@ sq-client = "seismiq_client.cli:cli"
 
 [dependency-groups]
 dev = [
-    "pytest>=7.2.0,<8",
-    "pytest-asyncio>=0.20.3,<0.21",
-    "pytest-cov>=4.0.0,<5",
-    "Sphinx>=6.1.0,<7",
-    "prek>=0.4.12,<1",
-    "ruff==0.16.3",
-    "myst-parser>=0.19.1,<0.20",
-    "toml>=0.10.2,<0.11",
-    "sphinx-autodoc-typehints~=1.22",
-    "furo>=2022.12.7,<2023",
+    "pytest>=9.0.3,<10",
+    "pytest-asyncio>=1.3,<2",
+    "pytest-cov>=7,<8",
+    # Sphinx 9 and the newest sphinx-autodoc-typehints need Python 3.13 and
+    # 3.12, so uv locks older releases for the Python versions before those.
+    "Sphinx>=8.1,<10",
+    "prek>=0.6,<1",
+    "ruff==0.17.7",
+    "myst-parser>=4,<6",
+    "sphinx-autodoc-typehints>=3,<4",
+    "furo>=2025.12.19",
 ]
+
+[tool.uv]
+# uv.lock covers Python 3.11.5 and newer only. soupsieve, pulled in by furo,
+# has its security fixes only in 4.x, which needs 3.11.5. This applies to the
+# development environment only: the package itself installs on any 3.11.
+environments = ["python_full_version >= '3.11.5'"]
 
 [tool.hatch.build.targets.sdist]
 include = ["seismiq_client"]
@@ -53,6 +60,7 @@ testpaths = ["tests"]
 log_cli = "True"
 log_cli_level = "WARNING"
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 
 [tool.vulture]
 make_whitelist = true

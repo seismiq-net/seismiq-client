@@ -1,6 +1,6 @@
-## Getting Started
+# Getting Started
 
-### Setting up the client
+## Setting up the client
 
 `EMAIL` and `PASSWORD` correspond to the credentials you use to log in at [https://network.seismiq.net](https://network.seismiq.net).
 
@@ -13,7 +13,7 @@ PASSWORD = "!verstrongpassword1"
 client = SQCloudClient(email=EMAIL, password=PASSWORD)
 ```
 
-### Full example script
+## Full example script
 
 Authenticate against the SeismiQ server and download raw, as well as processed data.
 

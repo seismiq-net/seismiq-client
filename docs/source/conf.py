@@ -5,17 +5,16 @@ https://www.sphinx-doc.org/en/master/usage/configuration.html
 """
 
 import sys
+import tomllib
 from importlib import metadata
 from pathlib import Path
-
-import toml
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 # -- Project information -----------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#project-information
-pyproject_toml = toml.load(ROOT / "pyproject.toml")
+pyproject_toml = tomllib.loads((ROOT / "pyproject.toml").read_text())
 
 project = pyproject_toml["project"]["name"]
 author = pyproject_toml["project"]["authors"][0]["name"]
@@ -32,6 +31,11 @@ extensions = ["myst_parser", "sphinx.ext.autodoc", "sphinx_autodoc_typehints"]
 
 templates_path = ["_templates"]
 exclude_patterns = []
+
+# sphinx-autodoc-typehints cannot resolve some type aliases inside pydantic and
+# aiohttp (e.g. AbstractSetIntStr), whose objects the modules re-export.
+# Nothing to fix on our side.
+suppress_warnings = ["sphinx_autodoc_typehints.forward_reference"]
 
 
 # -- Options for HTML output -------------------------------------------------

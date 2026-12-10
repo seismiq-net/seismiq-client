@@ -1,19 +1,19 @@
-# QuakeSaver Client
+# SeismiQ Client
 
 [![PyPI](https://img.shields.io/pypi/v/quakesaver-client)](https://pypi.org/project/quakesaver-client)
 ![PyPI - Python Version](https://img.shields.io/pypi/pyversions/quakesaver-client)
-[![Test](https://github.com/QuakeSaver/quakesaver-client/actions/workflows/test.yml/badge.svg)](https://github.com/QuakeSaver/quakesaver-client/actions/workflows/test.yml)
+[![Test](https://github.com/seismiq-net/seismiq-client/actions/workflows/test.yml/badge.svg)](https://github.com/seismiq-net/seismiq-client/actions/workflows/test.yml)
 <a href="https://github.com/astral-sh/ruff"><img alt="Code style: ruff" src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json"></a>
 
-This is the client for the [QuakeSaver](https://quakesaver.net/) Sensor services.
+This is the client for the [SeismiQ](https://seismiq.net/) sensor services.
 
-You can find the documentation [here](https://quakesaver.github.io/quakesaver-client/).
+You can find the documentation [here](https://seismiq-net.github.io/seismiq-client/).
 
 ## Getting Started
 
 ### Setting up the client
 
-`EMAIL` and `PASSWORD` correspond to the credentials you use to log in at [https://network.quakesaver.net](https://network.quakesaver.net).
+`EMAIL` and `PASSWORD` correspond to the credentials you use to log in at [https://network.seismiq.net](https://network.seismiq.net).
 
 ```python
 from quakesaver_client import QSCloudClient
@@ -26,7 +26,7 @@ client = QSCloudClient(email=EMAIL, password=PASSWORD)
 
 ### Example to stream from the cloud
 
-Authenticate against the quakesaver server and download raw, as well as processed data.
+Authenticate against the SeismiQ server and download raw, as well as processed data.
 
 Please note, that for security reasons each login session is only valid for 15 minutes. The client renews the session automatically when it expires, so long-running scripts keep working; it re-authenticates with the credentials you passed in.
 

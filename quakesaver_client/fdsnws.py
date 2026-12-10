@@ -16,7 +16,7 @@ DataFormat = Literal["miniseed"]
 
 
 class FDSNWSDataselectQuery(BaseModel):
-    """Query for fdsn requests against QuakeSaver local and cloud endpoints."""
+    """Query for fdsn requests against SeismiQ local and cloud endpoints."""
 
     starttime: Optional[datetime] = None
     endtime: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))

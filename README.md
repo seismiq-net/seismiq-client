@@ -198,7 +198,8 @@ backend, so query those through `SQCloudClient`.
 The sensor API is password protected. The password is the sensor UID until it
 is changed in the sensor web interface. `LocalSensor` connects through the HTTPS
 interface of the sensor. Sensors use a self-signed certificate, so certificate
-verification is off unless you pass `verify=` a CA bundle.
+verification is off unless you pass `verify=` a CA bundle. Firmware from before
+sensor authentication has no password; the client connects without one.
 
 ### Streaming Data
 

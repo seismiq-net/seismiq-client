@@ -6,6 +6,9 @@ or until the password changes.
 
 Sensors serve their API through HTTPS with a self-signed certificate. It is the
 same on every sensor, so certificate verification is off by default.
+
+Firmware from before sensor authentication has no login and an open API. The
+client then goes on without a token.
 """
 
 from __future__ import annotations
@@ -31,6 +34,10 @@ Verify = Union[bool, str]
 TIMEOUT = 10.0  # seconds
 
 _WARNED_UNENCRYPTED: set[str] = set()
+
+# Answers to a login on firmware without one: its nginx serves the web UI for
+# unknown paths and refuses the POST, ringnes on port 5533 has no such route.
+NO_LOGIN_STATUS = (404, 405)
 
 
 def sensor_base_url(sensor_url: str) -> str:
@@ -62,8 +69,13 @@ def aiohttp_ssl(verify: Verify) -> Union[bool, None, ssl.SSLContext]:
 
 
 def auth_headers(token: str) -> dict[str, str]:
-    """Headers to authenticate a request with a token."""
-    return {"Authorization": f"Bearer {token}"}
+    """Headers to authenticate a request with a token, none without a token."""
+    return {"Authorization": f"Bearer {token}"} if token else {}
+
+
+def _no_login(base_url: str) -> str:
+    logger.info("Sensor %s has no login, its firmware predates it.", base_url)
+    return ""
 
 
 @contextmanager
@@ -82,7 +94,7 @@ def get(url: str, verify: Verify, **kwargs) -> requests.Response:
 
 
 def login(base_url: str, password: str, verify: Verify = False) -> str:
-    """Log in to a sensor and return the bearer token.
+    """Log in to a sensor and return the bearer token, "" if it has no login.
 
     Raises:
         WrongAuthenticationError: The password is wrong.
@@ -96,6 +108,8 @@ def login(base_url: str, password: str, verify: Verify = False) -> str:
         )
     if response.status_code == 401:
         raise WrongAuthenticationError(f"Wrong password for sensor {base_url}")
+    if response.status_code in NO_LOGIN_STATUS:
+        return _no_login(base_url)
     response.raise_for_status()
     return response.json()["token"]
 
@@ -112,5 +126,7 @@ async def async_login(
     ) as response:
         if response.status == 401:
             raise WrongAuthenticationError(f"Wrong password for sensor {base_url}")
+        if response.status in NO_LOGIN_STATUS:
+            return _no_login(base_url)
         response.raise_for_status()
         return (await response.json())["token"]

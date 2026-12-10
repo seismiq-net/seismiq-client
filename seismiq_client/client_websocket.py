@@ -106,7 +106,8 @@ class WebsocketHandler:
     def _ws_connect(self, session: aiohttp.ClientSession):
         return session.ws_connect(
             local_auth.websocket_url(self.url),
-            params={"token": self._token},
+            # Firmware without a login has no token, see `local_auth.login`.
+            params={"token": self._token} if self._token else None,
             ssl=self._ssl,
         )
 

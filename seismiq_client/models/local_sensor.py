@@ -65,6 +65,8 @@ class LocalSensor(SensorState):
                 Without a scheme the HTTPS interface of the sensor is used. Use
                 "http://<host>:5533" only for a virtual sensor without HTTPS.
             password: The sensor password, the sensor UID unless it was changed.
+                Firmware from before sensor authentication has no password, any
+                value works there.
             verify: TLS certificate verification, as in `requests`. Off by default,
                 sensors ship a self-signed certificate.
 

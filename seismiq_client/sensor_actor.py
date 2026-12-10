@@ -42,8 +42,12 @@ class SensorActor:
                 f"{self.base_url}/state", ssl=local_auth.aiohttp_ssl(self.verify)
             ) as response:
                 challenge = response.headers.get("WWW-Authenticate", "")
-                if response.status != 401 or not challenge.startswith("Bearer"):
-                    raise ConnectionError(f"{self.base_url} is not a sensor")
+                if response.status == 401 and challenge.startswith("Bearer"):
+                    return
+                # Firmware without a login serves its state to anyone.
+                if response.status == 200 and "uid" in await response.json():
+                    return
+                raise ConnectionError(f"{self.base_url} is not a sensor")
 
     async def get_state(self) -> Any:
         """Log in and retrieve the sensor state.

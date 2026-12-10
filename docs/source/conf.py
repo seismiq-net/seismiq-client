@@ -4,23 +4,26 @@ For the full list of built-in configuration values, see the documentation:
 https://www.sphinx-doc.org/en/master/usage/configuration.html
 """
 
-import os
 import sys
+from importlib import metadata
+from pathlib import Path
 
 import toml
 
-sys.path.insert(0, os.path.abspath("../.."))
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
 
 # -- Project information -----------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#project-information
-pyproject_toml = toml.load("../../pyproject.toml")
+pyproject_toml = toml.load(ROOT / "pyproject.toml")
 
-project = pyproject_toml["tool"]["poetry"]["packages"][0]["include"]
-author = pyproject_toml["tool"]["poetry"]["authors"][0]
+project = pyproject_toml["project"]["name"]
+author = pyproject_toml["project"]["authors"][0]["name"]
 copyright = f"2023-now, {author}"
 
-# The full version, including alpha/beta/rc tags
-release = pyproject_toml["tool"]["poetry"]["version"]
+# The version is not in pyproject.toml: hatch-vcs derives it from the git tag
+# when the package is installed (`uv sync`), so read it from the metadata.
+release = metadata.version(project)
 
 # -- General configuration ---------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#general-configuration

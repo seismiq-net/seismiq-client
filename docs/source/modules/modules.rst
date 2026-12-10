@@ -1,7 +1,7 @@
-quakesaver_client
-=================
+seismiq_client
+==============
 
 .. toctree::
    :maxdepth: 4
 
-   quakesaver_client
+   seismiq_client

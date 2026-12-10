@@ -6,7 +6,7 @@ from typing import Optional
 
 from pydantic import BaseModel
 
-from quakesaver_client.types import PermissionLevel
+from seismiq_client.types import PermissionLevel
 
 
 class Permission(BaseModel):

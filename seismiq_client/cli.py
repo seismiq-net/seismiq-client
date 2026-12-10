@@ -6,9 +6,9 @@ from typing import Optional, Tuple
 
 import click
 
-from quakesaver_client.sensor_actor import SensorActor
+from seismiq_client.sensor_actor import SensorActor
 
-logger = logging.getLogger("quakesaver_client")
+logger = logging.getLogger("seismiq_client")
 logging.basicConfig(level=logging.DEBUG)
 
 

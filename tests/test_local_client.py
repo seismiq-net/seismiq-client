@@ -6,7 +6,7 @@ from typing import Callable
 import numpy as np
 import pytest
 
-from quakesaver_client import LocalSensor
+from seismiq_client import LocalSensor
 
 
 @pytest.fixture()

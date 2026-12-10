@@ -7,8 +7,8 @@ from pathlib import PosixPath
 
 import pytest
 
-from quakesaver_client import CloudSensor, QSCloudClient
-from quakesaver_client.models.measurement import (
+from seismiq_client import CloudSensor, SQCloudClient
+from seismiq_client.models.measurement import (
     InfluxAggregator,
     MeasurementQuery,
     MeasurementResult,
@@ -16,7 +16,7 @@ from quakesaver_client.models.measurement import (
 
 
 @pytest.fixture
-def client() -> QSCloudClient:
+def client() -> SQCloudClient:
     email = os.environ.get("TEST_CLIENT_EMAIL")
     password = os.environ.get("TEST_CLIENT_PASSWORD")
     base_domain = os.environ.get("TEST_CLIENT_DOMAIN")
@@ -27,7 +27,7 @@ def client() -> QSCloudClient:
         )
 
     """Get a set-up client."""
-    client = QSCloudClient(
+    client = SQCloudClient(
         email,
         password,
         base_domain,
@@ -36,7 +36,7 @@ def client() -> QSCloudClient:
 
 
 @pytest.fixture
-def sensor(client: QSCloudClient) -> CloudSensor:
+def sensor(client: SQCloudClient) -> CloudSensor:
     """Get the first available sensor."""
     sensor_uids = client.get_sensor_ids()
 

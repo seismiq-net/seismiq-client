@@ -6,7 +6,7 @@ from pathlib import Path
 
 from requests import HTTPError, Response
 
-from quakesaver_client.errors import (
+from seismiq_client.errors import (
     CorruptedDataError,
     InsufficientPermissionError,
     SessionExpiredError,

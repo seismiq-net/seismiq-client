@@ -9,7 +9,7 @@ from typing import BinaryIO, Literal, Optional, get_args
 import requests
 from pydantic import BaseModel, Field, constr
 
-from quakesaver_client.errors import NoDataError
+from seismiq_client.errors import NoDataError
 
 NoData = Literal[204, 404]  # HTTP Error codes
 DataFormat = Literal["miniseed"]

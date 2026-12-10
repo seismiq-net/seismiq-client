@@ -25,11 +25,13 @@ jobs:
           python-version: "3.11"
       - name: Install the latest version of uv
         uses: astral-sh/setup-uv@v6
+      - name: Install just
+        uses: extractions/setup-just@v4
       - name: Install dependencies
-        run: make install
+        run: just install
       - name: Lint Code
         env:
           # The hook scans the staged diff, empty here. gitleaks.yml scans the
           # pushed commits instead.
           SKIP: gitleaks
-        run: make lint
+        run: just lint

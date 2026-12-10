@@ -29,11 +29,13 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - name: Install the latest version of uv
         uses: astral-sh/setup-uv@v6
+      - name: Install just
+        uses: extractions/setup-just@v4
       - name: Install
-        run: make install_dependencies
+        run: just install_dependencies
       - name: Run tests
         env:
           TEST_CLIENT_EMAIL: '${{ secrets.TEST_USER_EMAIL }}'
           TEST_CLIENT_PASSWORD: '${{ secrets.TEST_USER_PASSWORD }}'
           TEST_CLIENT_DOMAIN: '${{ secrets.TEST_CLIENT_DOMAIN }}'
-        run: make test
+        run: just test

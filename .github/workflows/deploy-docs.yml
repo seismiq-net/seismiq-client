@@ -27,16 +27,22 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v3
+        with:
+          # The docs show the version, which hatch-vcs derives from the git
+          # tags (see deploy-package.yml).
+          fetch-depth: 0
       - name: Set up Python
         uses: actions/setup-python@v4
         with:
           python-version: "3.11"
       - name: Install the latest version of uv
         uses: astral-sh/setup-uv@v6
+      - name: Install just
+        uses: extractions/setup-just@v4
       - name: Install dependencies
-        run: make install
+        run: just install
       - name: Build docs
-        run: make docs
+        run: just docs
       - name: Setup Pages
         uses: actions/configure-pages@v3
       - name: Upload artifact

@@ -68,7 +68,7 @@ def local_address() -> str:
 @click.argument("hosts", default=local_address, required=False, type=str)
 @click.option(
     "--password",
-    envvar="QS_SENSOR_PASSWORD",
+    envvar="SQ_SENSOR_PASSWORD",
     default=None,
     help="Sensor password, to read the UID and version of the found sensors.",
 )

@@ -14,8 +14,8 @@ from seismiq_client import LocalSensor
 def local_test_sensor() -> LocalSensor:
     """Get a local sensor for testing."""
     return LocalSensor.connect(
-        os.environ.get("QS_SENSOR_URL", "http://localhost:5533"),
-        password=os.environ.get("QS_SENSOR_PASSWORD", "virtual"),
+        os.environ.get("SQ_SENSOR_URL", "http://localhost:5533"),
+        password=os.environ.get("SQ_SENSOR_PASSWORD", "virtual"),
     )
 
 

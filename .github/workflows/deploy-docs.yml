@@ -1,9 +1,11 @@
-name: Deploy Documentation
+name: Documentation
 
 # Builds the Sphinx docs and publishes them to GitHub Pages
-# (https://seismiq-net.github.io/seismiq-client/). As in deploy-package.yml,
-# the actions are pinned to commit SHAs: update a pin together with the version
-# in its comment.
+# (https://seismiq-net.github.io/seismiq-client/). Pull requests only build
+# them, so a broken docs build shows up before a release.
+#
+# As in deploy-package.yml, the actions are pinned to commit SHAs: update a pin
+# together with the version in its comment.
 
 on:
   # See deploy-package.yml: `create` ignores the `tags` filter and fires for
@@ -11,6 +13,8 @@ on:
   push:
     tags:
       - "v*"
+
+  pull_request:
 
   # A manual run uses this workflow file from the branch it runs on, so to
   # rebuild the docs of a release, run it on main and enter the release's tag.
@@ -23,10 +27,11 @@ on:
 
 permissions: {}
 
+# A new push to a pull request cancels its older build. Tags and manual runs
+# are never cancelled.
 concurrency:
-  group: "pages"
-  # Let a running deployment finish. The next one waits for it.
-  cancel-in-progress: false
+  group: docs-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
@@ -42,8 +47,13 @@ jobs:
           # tags (see deploy-package.yml).
           fetch-depth: 0
           persist-credentials: false
-      - name: Install uv
+      # A fixed Python, so the runner's system Python does not decide which
+      # Python, and so which locked Sphinx release, builds the docs. 3.14 has
+      # wheels for all dependencies; on 3.15 obspy builds from source.
+      - name: Install uv and Python 3.14
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.14"
       - name: Install just
         uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4.0.0
         with:
@@ -53,7 +63,7 @@ jobs:
       - name: Build docs
         run: just docs
       # Leaves out dotfiles; Sphinx's only one is .buildinfo, which the site
-      # does not need.
+      # does not need. Pull requests upload the site too, to test this step.
       - name: Upload the site
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
@@ -61,6 +71,11 @@ jobs:
 
   deploy:
     needs: build
+    if: github.event_name != 'pull_request'
+    # Let a running deployment finish. The next one waits for it.
+    concurrency:
+      group: "pages"
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     environment:
       name: github-pages

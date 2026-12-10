@@ -26,8 +26,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v3
         with:
-          # poetry-dynamic-versioning derives the version from the git tags, so
-          # the default shallow clone would publish this as 0.0.0.
+          # hatch-vcs derives the version from the git tags. The default
+          # shallow clone has no tags and would build 0.1.devN instead.
           fetch-depth: 0
       - name: Set up Python
         uses: actions/setup-python@v4
@@ -35,10 +35,12 @@ jobs:
           python-version: "3.11"
       - name: Install the latest version of uv
         uses: astral-sh/setup-uv@v6
+      - name: Install just
+        uses: extractions/setup-just@v4
       - name: Install dependencies
-        run: make install_dependencies
+        run: just install_dependencies
       - name: Build the package
-        run: make build
+        run: just build
       - name: Publish package
         env:
           PYPI_TOKEN: ${{ secrets.PYPI_TOKEN }}

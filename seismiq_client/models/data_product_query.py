@@ -10,6 +10,7 @@ from seismiq_client.models.data_products import (
     EventRecord,
     HVSpectra,
     NoiseAutocorrelation,
+    PPSDSpectrum,
 )
 
 
@@ -49,6 +50,12 @@ class NoiseAutocorrelationQueryResult(DataProductQueryResult):
     """A return schema for the Noise Autocorrelation results."""
 
     data_products: list[NoiseAutocorrelation]
+
+
+class PPSDSpectrumQueryResult(DataProductQueryResult):
+    """A return schema for the PPSD spectrum results."""
+
+    data_products: list[PPSDSpectrum]
 
 
 class EventRecordQueryResult(DataProductQueryResult):

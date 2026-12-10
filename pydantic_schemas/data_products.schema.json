@@ -2,28 +2,36 @@
   "title": "DataProducts",
   "type": "object",
   "properties": {
-    "WaveformRequestResponse": {
-      "$ref": "#/definitions/WaveformRequestResponse"
-    },
     "WaveformData": {
       "$ref": "#/definitions/WaveformData"
     },
+    "WaveformRequestResponse": {
+      "$ref": "#/definitions/WaveformRequestResponse"
+    },
     "NoiseAutocorrelation": {
       "$ref": "#/definitions/NoiseAutocorrelation"
+    },
+    "PPSDSpectrum": {
+      "$ref": "#/definitions/PPSDSpectrum"
     },
     "HVSpectra": {
       "$ref": "#/definitions/HVSpectra"
     },
     "EventRecord": {
       "$ref": "#/definitions/EventRecord"
+    },
+    "PhaseNetDetection": {
+      "$ref": "#/definitions/PhaseNetDetection"
     }
   },
   "required": [
-    "WaveformRequestResponse",
     "WaveformData",
+    "WaveformRequestResponse",
     "NoiseAutocorrelation",
+    "PPSDSpectrum",
     "HVSpectra",
-    "EventRecord"
+    "EventRecord",
+    "PhaseNetDetection"
   ],
   "definitions": {
     "TraceModel": {
@@ -58,7 +66,8 @@
           "enum": [
             "counts",
             "m/s",
-            "m/s2"
+            "m/s2",
+            "m"
           ],
           "type": "string"
         },
@@ -72,49 +81,6 @@
         "endtime",
         "delta_t",
         "data"
-      ]
-    },
-    "WaveformRequestResponse": {
-      "title": "WaveformRequestResponse",
-      "description": "A model to respond with for a waveform request.\n\nrequest_id: is sent via the request.",
-      "type": "object",
-      "properties": {
-        "name": {
-          "title": "Name",
-          "default": "WaveformRequestResponse",
-          "minLength": 1,
-          "type": "string"
-        },
-        "persistent": {
-          "title": "Persistent",
-          "default": true,
-          "type": "boolean"
-        },
-        "timestamp": {
-          "title": "Timestamp",
-          "type": "string",
-          "format": "date-time"
-        },
-        "sensor_uid": {
-          "title": "Sensor Uid",
-          "type": "string"
-        },
-        "uid": {
-          "title": "Uid",
-          "type": "string",
-          "format": "uuid"
-        },
-        "request_id": {
-          "title": "Request Id",
-          "type": "string",
-          "format": "uuid"
-        },
-        "traces": {
-          "$ref": "#/definitions/TraceModel"
-        }
-      },
-      "required": [
-        "request_id"
       ]
     },
     "WaveformData": {
@@ -158,6 +124,49 @@
       "required": [
         "traces",
         "sequence_number"
+      ]
+    },
+    "WaveformRequestResponse": {
+      "title": "WaveformRequestResponse",
+      "description": "A model to respond with for a waveform request.\n\nrequest_id: is sent via the request.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "title": "Name",
+          "default": "WaveformRequestResponse",
+          "minLength": 1,
+          "type": "string"
+        },
+        "persistent": {
+          "title": "Persistent",
+          "default": true,
+          "type": "boolean"
+        },
+        "timestamp": {
+          "title": "Timestamp",
+          "type": "string",
+          "format": "date-time"
+        },
+        "sensor_uid": {
+          "title": "Sensor Uid",
+          "type": "string"
+        },
+        "uid": {
+          "title": "Uid",
+          "type": "string",
+          "format": "uuid"
+        },
+        "request_id": {
+          "title": "Request Id",
+          "type": "string",
+          "format": "uuid"
+        },
+        "traces": {
+          "$ref": "#/definitions/TraceModel"
+        }
+      },
+      "required": [
+        "request_id"
       ]
     },
     "NoiseAutocorrelation": {
@@ -215,6 +224,71 @@
         "deltat",
         "max_lagtime",
         "stacking_method"
+      ]
+    },
+    "PPSDSpectrum": {
+      "title": "PPSDSpectrum",
+      "description": "A `DataProduct` encapsulates the result of a waveform analysis.\n\nBy convention data products are named with `Data` appended to the\nclass that carries out the analysis.\n\nArguments:\n    persistent (bool): Weather or not to store data in the backend\n    timestamp: datatime associated with the data product\n\n    sensor_uid: Will be set automatically\n    uid: Will be set automatically",
+      "type": "object",
+      "properties": {
+        "name": {
+          "title": "Name",
+          "default": "PPSDSpectrum",
+          "minLength": 1,
+          "type": "string"
+        },
+        "persistent": {
+          "title": "Persistent",
+          "default": true,
+          "type": "boolean"
+        },
+        "timestamp": {
+          "title": "Timestamp",
+          "type": "string",
+          "format": "date-time"
+        },
+        "sensor_uid": {
+          "title": "Sensor Uid",
+          "type": "string"
+        },
+        "uid": {
+          "title": "Uid",
+          "type": "string",
+          "format": "uuid"
+        },
+        "channel": {
+          "title": "Channel",
+          "type": "string"
+        },
+        "periods": {
+          "title": "Periods",
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "ppsd": {
+          "title": "Ppsd",
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "ppsd_length_seconds": {
+          "title": "Ppsd Length Seconds",
+          "type": "number"
+        },
+        "stacked_windows": {
+          "title": "Stacked Windows",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "channel",
+        "periods",
+        "ppsd",
+        "ppsd_length_seconds",
+        "stacked_windows"
       ]
     },
     "HVSpectra": {
@@ -377,8 +451,55 @@
       },
       "required": [
         "trigger_time",
-        "recording_length",
-        "traces"
+        "recording_length"
+      ]
+    },
+    "PhaseNetDetection": {
+      "title": "PhaseNetDetection",
+      "description": "A `DataProduct` encapsulates the result of a waveform analysis.\n\nBy convention data products are named with `Data` appended to the\nclass that carries out the analysis.\n\nArguments:\n    persistent (bool): Weather or not to store data in the backend\n    timestamp: datatime associated with the data product\n\n    sensor_uid: Will be set automatically\n    uid: Will be set automatically",
+      "type": "object",
+      "properties": {
+        "name": {
+          "title": "Name",
+          "default": "PhaseNetDetection",
+          "minLength": 1,
+          "type": "string"
+        },
+        "persistent": {
+          "title": "Persistent",
+          "default": true,
+          "type": "boolean"
+        },
+        "timestamp": {
+          "title": "Timestamp",
+          "type": "string",
+          "format": "date-time"
+        },
+        "sensor_uid": {
+          "title": "Sensor Uid",
+          "type": "string"
+        },
+        "uid": {
+          "title": "Uid",
+          "type": "string",
+          "format": "uuid"
+        },
+        "phase": {
+          "title": "Phase",
+          "enum": [
+            "P",
+            "S"
+          ],
+          "type": "string"
+        },
+        "detection_value": {
+          "title": "Detection Value",
+          "type": "number"
+        }
+      },
+      "required": [
+        "phase",
+        "detection_value"
       ]
     }
   }

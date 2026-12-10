@@ -17,6 +17,7 @@ from seismiq_client.models.data_product_query import (
     EventRecordQueryResult,
     HVSpectraQueryResult,
     NoiseAutocorrelationQueryResult,
+    PPSDSpectrumQueryResult,
 )
 from seismiq_client.models.measurement import (
     MeasurementQuery,
@@ -125,7 +126,7 @@ class CloudSensor(SensorState):
     def get_noise_autocorrelations(
         self: CloudSensor, query: DataProductQuery
     ) -> NoiseAutocorrelationQueryResult:
-        """Get the Event Records of the sensor.
+        """Get the noise autocorrelations of the sensor.
 
         Args:
             query: The query parameters like time limit and time frame.
@@ -137,6 +138,29 @@ class CloudSensor(SensorState):
 
         try:
             result = NoiseAutocorrelationQueryResult.parse_obj(result)
+        except ValidationError as e:
+            raise CorruptedDataError() from e
+        return result
+
+    def get_ppsd_spectra(
+        self: CloudSensor, query: DataProductQuery
+    ) -> PPSDSpectrumQueryResult:
+        """Get the power spectral densities (PPSD) of the sensor.
+
+        Each data product is the spectrum of one channel, in dB relative to
+        1 (m/s²)²/Hz, stacked over `stacked_windows` windows of
+        `ppsd_length_seconds` each.
+
+        Args:
+            query: The query parameters like time limit and time frame.
+
+        Returns:
+            PPSDSpectrumQueryResult: The queried data products.
+        """
+        result = self._get_data_product("PPSDSpectrum", query)
+
+        try:
+            result = PPSDSpectrumQueryResult.parse_obj(result)
         except ValidationError as e:
             raise CorruptedDataError() from e
         return result
@@ -158,21 +182,68 @@ class CloudSensor(SensorState):
             raise CorruptedDataError() from e
         return result
 
-    def get_peak_horizontal_acceleration(
+    def get_measurement(
+        self: CloudSensor, measurement: str, field: str, query: MeasurementQuery
+    ) -> MeasurementResult:
+        """Get any numeric measurement the sensor sends, as a time series.
+
+        Sensors send their measurements to an InfluxDB, which also feeds the
+        dashboards. Besides the methods for the common measurements below, this
+        reads any of them, for example the number of GNSS satellites
+        (`gpsd_stats`, `satellites_used`) or the clock offset (`chrony`,
+        `system_time`).
+
+        Args:
+            measurement: The name of the measurement, e.g. `gpsd_stats`.
+            field: The field of the measurement, e.g. `satellites_used`.
+            query: The query parameters like time frame and aggregator.
+
+        Returns:
+            MeasurementResult: The queried data (if exists) as time series.
+        """
+        full_query = MeasurementQueryFull(
+            **query.dict(), measurement=measurement, field=field
+        )
+        return self._get_measurement(query=full_query)
+
+    def get_peak_ground_acceleration(
         self: CloudSensor, query: MeasurementQuery
     ) -> MeasurementResult:
-        """Get the PGA measurement of the sensor.
+        """Get the peak ground acceleration (PGA) of the sensor, in m/s².
 
         Args:
             query: The query parameters like time frame and aggregator.
 
         Returns:
-            MeasurementQuery: The queried data (if exists) as time series.
+            MeasurementResult: The queried data (if exists) as time series.
         """
-        full_query = MeasurementQueryFull(
-            **query.dict(), field="pga", measurement="rt_peak_ground_motion"
-        )
-        return self._get_measurement(query=full_query)
+        return self.get_measurement("rt_peak_ground_acceleration", "pga", query)
+
+    def get_peak_horizontal_acceleration(
+        self: CloudSensor, query: MeasurementQuery
+    ) -> MeasurementResult:
+        """Get the peak horizontal acceleration of the sensor, in m/s².
+
+        Args:
+            query: The query parameters like time frame and aggregator.
+
+        Returns:
+            MeasurementResult: The queried data (if exists) as time series.
+        """
+        return self.get_measurement("rt_peak_ground_acceleration", "pha", query)
+
+    def get_peak_ground_velocity(
+        self: CloudSensor, query: MeasurementQuery
+    ) -> MeasurementResult:
+        """Get the peak ground velocity (PGV) of the sensor, in m/s.
+
+        Args:
+            query: The query parameters like time frame and aggregator.
+
+        Returns:
+            MeasurementResult: The queried data (if exists) as time series.
+        """
+        return self.get_measurement("rt_peak_ground_velocity", "pgv", query)
 
     def get_jma_intensity(
         self: CloudSensor, query: MeasurementQuery
@@ -183,12 +254,9 @@ class CloudSensor(SensorState):
             query: The query parameters like time frame and aggregator.
 
         Returns:
-            MeasurementQuery: The queried data (if exists) as time series.
+            MeasurementResult: The queried data (if exists) as time series.
         """
-        full_query = MeasurementQueryFull(
-            **query.dict(), field="intensity", measurement="rt_jma_intensity"
-        )
-        return self._get_measurement(query=full_query)
+        return self.get_measurement("rt_jma_intensity", "intensity", query)
 
     def get_rms_amplitude(
         self: CloudSensor, query: MeasurementQuery
@@ -199,12 +267,9 @@ class CloudSensor(SensorState):
             query: The query parameters like time frame and aggregator.
 
         Returns:
-            MeasurementQuery: The queried data (if exists) as time series.
+            MeasurementResult: The queried data (if exists) as time series.
         """
-        full_query = MeasurementQueryFull(
-            **query.dict(), field="rms_amplitude", measurement="rms_amplitude"
-        )
-        return self._get_measurement(query=full_query)
+        return self.get_measurement("rms_amplitude", "rms_amplitude", query)
 
     def get_spectral_intensity(
         self: CloudSensor, query: MeasurementQuery
@@ -215,14 +280,11 @@ class CloudSensor(SensorState):
             query: The query parameters like time frame and aggregator.
 
         Returns:
-            MeasurementQuery: The queried data (if exists) as time series.
+            MeasurementResult: The queried data (if exists) as time series.
         """
-        full_query = MeasurementQueryFull(
-            **query.dict(),
-            field="spectral_intensity",
-            measurement="rt_spectral_intensity",
+        return self.get_measurement(
+            "rt_spectral_intensity", "spectral_intensity", query
         )
-        return self._get_measurement(query=full_query)
 
     def get_rms_offset(self: CloudSensor, query: MeasurementQuery) -> MeasurementResult:
         """Get the RMS Offset measurement of the sensor.
@@ -231,12 +293,9 @@ class CloudSensor(SensorState):
             query: The query parameters like time frame and aggregator.
 
         Returns:
-            MeasurementQuery: The queried data (if exists) as time series.
+            MeasurementResult: The queried data (if exists) as time series.
         """
-        full_query = MeasurementQueryFull(
-            **query.dict(), field="rms_offset", measurement="chrony"
-        )
-        return self._get_measurement(query=full_query)
+        return self.get_measurement("chrony", "rms_offset", query)
 
     def get_waveform_data(
         self: CloudSensor,

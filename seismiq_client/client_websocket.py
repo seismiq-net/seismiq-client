@@ -8,13 +8,15 @@ import gzip
 import logging
 import random
 from datetime import timedelta
-from typing import Any, AsyncIterator
+from typing import Any, AsyncIterator, Callable, Optional
 
 import aiohttp
 import numpy as np
 from obspy import Stream, Trace, UTCDateTime
 from obspy.core import Stats
 
+from seismiq_client import local_auth
+from seismiq_client.errors import WrongAuthenticationError
 from seismiq_client.models.data_products import DataUnit
 
 from .models.data_products import TraceModel as TraceModelBase
@@ -79,20 +81,54 @@ class TraceModel(TraceModelBase):
 class WebsocketHandler:
     """Manage a sensor websocket connection."""
 
-    def __init__(self, url: str = "qssensor.local") -> None:
+    def __init__(
+        self,
+        url: str = "qssensor.local",
+        token: str = "",
+        login: Optional[Callable[[], str]] = None,
+        verify: local_auth.Verify = False,
+    ) -> None:
         """Initialize `WebsocketHandler`.
 
         Args:
-            url: hostname (without protocol and route).
+            url: Base URL of the sensor, `https://` is assumed without a scheme.
+            token: Bearer token from logging in to the sensor.
+            login: Logs in again and returns a new token, called when the sensor
+                rejects the token because it expired or the password changed.
+            verify: TLS certificate verification, see `LocalSensor.connect`.
         """
         self._session = None
-        self.url = url
+        self.url = local_auth.sensor_base_url(url)
+        self._token = token
+        self._login = login
+        self._ssl = local_auth.aiohttp_ssl(verify)
+
+    def _ws_connect(self, session: aiohttp.ClientSession):
+        return session.ws_connect(
+            local_auth.websocket_url(self.url),
+            params={"token": self._token},
+            ssl=self._ssl,
+        )
+
+    async def _refresh_token(self) -> None:
+        """Log in again after the token expired or the password changed.
+
+        Raises:
+            WrongAuthenticationError: The password is wrong, retrying cannot help.
+        """
+        logger.info("Sensor %s rejected the token, logging in again.", self.url)
+        try:
+            self._token = await asyncio.to_thread(self._login)
+        except WrongAuthenticationError:
+            raise
+        except Exception as e:
+            logger.warning("Login to %s failed: %s", self.url, e)
 
     async def create_websocket(
         self, session: aiohttp.ClientSession
     ) -> AsyncIterator[TraceModel]:
         """Create a websocket the yields data chunks as `TraceModel` instances."""
-        async with session.ws_connect(f"ws://{self.url}/ws") as ws:
+        async with self._ws_connect(session) as ws:
             await ws.send_str(START_ACTION.json())
 
             async for msg in ws:
@@ -126,6 +162,10 @@ class WebsocketHandler:
                     async for trace in self.create_websocket(session):
                         delay = RECONNECT_INITIAL_DELAY
                         yield trace
+                except aiohttp.WSServerHandshakeError as e:
+                    logger.warning("Websocket connection to %s failed: %s", self.url, e)
+                    if e.status == 401 and self._login is not None:
+                        await self._refresh_token()
                 except aiohttp.ClientError as e:
                     logger.warning("Websocket connection to %s failed: %s", self.url, e)
                 except Exception as e:
@@ -144,5 +184,5 @@ class WebsocketHandler:
         """Stop the websocket connection."""
         session = self._get_session()
         async with session:
-            async with session.ws_connect(f"ws://{self.url}/ws") as ws:
+            async with self._ws_connect(session) as ws:
                 await ws.send_str(STOP_ACTION.json())

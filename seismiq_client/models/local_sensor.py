@@ -8,10 +8,10 @@ from io import BytesIO
 from pathlib import Path
 from uuid import uuid4
 
-import requests
 from obspy import Stream, read
-from pydantic import Extra
+from pydantic import Extra, PrivateAttr
 
+from seismiq_client import local_auth
 from seismiq_client.client_websocket import WebsocketHandler
 from seismiq_client.fdsnws import FDSNWSDataselectQuery
 from seismiq_client.fdsnws import dataselect as fdsnws_dataselect
@@ -48,19 +48,45 @@ _NO_STATIONXML = (
 class LocalSensor(SensorState):
     """A base schema for other schemas to derive from."""
 
-    def __init__(self, **data: dict) -> None:
-        """Create an instance of the class."""
-        super().__init__(**data)
-        self._url = None
+    # Declared so they stay out of `.dict()` and `.json()`.
+    _url: str = PrivateAttr("")
+    _password: str = PrivateAttr("")
+    _token: str = PrivateAttr("")
+    _verify: local_auth.Verify = PrivateAttr(False)
 
     @classmethod
-    def connect(cls, sensor_url: str) -> LocalSensor:
-        """Get a sensor which is available at `sensor_url`."""
-        url = f"http://{sensor_url}/state"
-        response = requests.get(url)
+    def connect(
+        cls, sensor_url: str, password: str, verify: local_auth.Verify = False
+    ) -> LocalSensor:
+        """Log in to the sensor at `sensor_url` and get its state.
+
+        Args:
+            sensor_url: Host name or address of the sensor, e.g. "qssensor.local".
+                Without a scheme the HTTPS interface of the sensor is used. Use
+                "http://<host>:5533" only for a virtual sensor without HTTPS.
+            password: The sensor password, the sensor UID unless it was changed.
+            verify: TLS certificate verification, as in `requests`. Off by default,
+                sensors ship a self-signed certificate.
+
+        Raises:
+            WrongAuthenticationError: The password is wrong.
+        """
+        base_url = local_auth.sensor_base_url(sensor_url)
+        token = local_auth.login(base_url, password, verify)
+        response = local_auth.get(
+            f"{base_url}/state", verify, headers=local_auth.auth_headers(token)
+        )
+        response.raise_for_status()
         sensor = LocalSensor.parse_raw(response.text)
-        sensor._url = sensor_url
+        sensor._url = base_url
+        sensor._password = password
+        sensor._token = token
+        sensor._verify = verify
         return sensor
+
+    def _login(self) -> str:
+        self._token = local_auth.login(self._url, self._password, self._verify)
+        return self._token
 
     def _get_data_product(
         self,
@@ -176,7 +202,9 @@ class LocalSensor(SensorState):
 
     def get_waveform_stream(self) -> WebsocketHandler:
         """Get a `WebsocketHandler` to serve waveform data."""
-        return WebsocketHandler(self._url)
+        return WebsocketHandler(
+            self._url, token=self._token, login=self._login, verify=self._verify
+        )
 
     def get_waveform_data(
         self,
@@ -211,9 +239,10 @@ class LocalSensor(SensorState):
 
         with filename.open("wb") as buffer:
             out_name = fdsnws_dataselect(
-                uri=f"http://{self._url}",
+                uri=self._url,
                 params=params,
                 buffer=buffer,
+                verify=self._verify,
             )
 
         if file.is_dir():
@@ -245,9 +274,10 @@ class LocalSensor(SensorState):
 
         buffer = BytesIO()
         fdsnws_dataselect(
-            uri=f"http://{self._url}",
+            uri=self._url,
             params=params,
             buffer=buffer,
+            verify=self._verify,
         )
         buffer.flush()
         buffer.seek(0)

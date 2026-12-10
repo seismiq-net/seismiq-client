@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import logging
+import warnings
 from datetime import datetime, timezone
-from typing import BinaryIO, Literal, Optional, get_args
+from typing import BinaryIO, Literal, Optional, Union, get_args
 
 import requests
 from pydantic import BaseModel, Field, constr
+from urllib3.exceptions import InsecureRequestWarning
 
 from seismiq_client.errors import NoDataError
 
@@ -37,12 +39,19 @@ def dataselect(
     uri: str,
     params: FDSNWSDataselectQuery,
     buffer: BinaryIO,
+    verify: Union[bool, str] = True,
 ) -> str:
     """Request FDSN waveform data of the sensor and stores in as a MiniSEED file."""
     logging.debug("requesting waveform data for sensor %s.", uri)
-    response = requests.get(
-        url=f"{uri}/fdsnws/dataselect/1/query", params=params.dict()
-    )
+    with warnings.catch_warnings():
+        if verify is False:
+            # Sensors ship a self-signed certificate, see local_auth.
+            warnings.simplefilter("ignore", InsecureRequestWarning)
+        response = requests.get(
+            url=f"{uri}/fdsnws/dataselect/1/query",
+            params=params.dict(),
+            verify=verify,
+        )
 
     if response.status_code in get_args(NoData):
         raise NoDataError(response.text)

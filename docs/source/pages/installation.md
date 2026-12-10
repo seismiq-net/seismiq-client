@@ -1,6 +1,6 @@
 ## Installation
 
-The client needs Python 3.10 or newer. Install it with
+The client needs Python 3.11 or newer. Install it with
 [uv](https://docs.astral.sh/uv/getting-started/installation/).
 
 ### Add it to a uv project

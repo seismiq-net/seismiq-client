@@ -11,7 +11,7 @@ pkg := "seismiq_client"
 # them. It has published advisories (code injection, file reads, SSRF), but all
 # of them need an attacker-controlled schema. Only run it on the schemas in
 # pydantic_schemas/, which come from our own models.
-codegen := "uvx --from 'datamodel-code-generator==0.54.1' datamodel-codegen --input-file-type jsonschema --output-model-type pydantic.BaseModel --target-python-version 3.10"
+codegen := "uvx --from 'datamodel-code-generator==0.54.1' datamodel-codegen --input-file-type jsonschema --output-model-type pydantic.BaseModel --target-python-version 3.11"
 
 [private]
 default:

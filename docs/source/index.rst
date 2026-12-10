@@ -12,6 +12,7 @@ Welcome to seismiq-client's documentation!
 
    pages/installation
    pages/getting_started
+   examples/index
 
 
 

@@ -58,6 +58,12 @@ docs: clean
     uv run sphinx-apidoc -o docs/source/modules {{ pkg }}
     uv run sphinx-build -M html docs/source docs/build
 
+# The examples need SEISMIQ_USERNAME, SEISMIQ_PASSWORD and SEISMIQ_SENSOR_UID.
+[doc("Render the figures of examples/ for the docs; pass names to render only those")]
+[positional-arguments]
+example_figures *examples:
+    uv run python docs/example_figures.py "$@"
+
 # Copies of sensor_actions and sensor_configs are deleted: nothing uses the
 # first, and sensor_state already contains the config.
 [doc("Regenerate the pydantic models from pydantic_schemas/")]

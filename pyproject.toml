@@ -21,7 +21,7 @@ Repository = "https://github.com/seismiq-net/seismiq-client"
 Documentation = "https://seismiq-net.github.io/seismiq-client/"
 
 [project.scripts]
-qs-client = "seismiq_client.cli:cli"
+sq-client = "seismiq_client.cli:cli"
 
 [dependency-groups]
 dev = [

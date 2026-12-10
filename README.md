@@ -16,12 +16,12 @@ You can find the documentation [here](https://seismiq-net.github.io/seismiq-clie
 `EMAIL` and `PASSWORD` correspond to the credentials you use to log in at [https://network.seismiq.net](https://network.seismiq.net).
 
 ```python
-from seismiq_client import QSCloudClient
+from seismiq_client import SQCloudClient
 
 EMAIL = "user@yourorganisation.net"
 PASSWORD = "!verstrongpassword1"
 
-client = QSCloudClient(email=EMAIL, password=PASSWORD)
+client = SQCloudClient(email=EMAIL, password=PASSWORD)
 ```
 
 ### Example to stream from the cloud
@@ -40,7 +40,7 @@ from pprint import pp
 import obspy
 from obspy import Stream
 
-from seismiq_client import QSCloudClient
+from seismiq_client import SQCloudClient
 from seismiq_client.models.data_product_query import DataProductQuery
 from seismiq_client.models.measurement import MeasurementQuery
 
@@ -48,7 +48,7 @@ EMAIL = "user@yourorganisation.net"
 PASSWORD = "!verstrongpassword1"
 DATA_PATH = "./data"
 
-client = QSCloudClient(email=EMAIL, password=PASSWORD)
+client = SQCloudClient(email=EMAIL, password=PASSWORD)
 
 # Get a list of all available sensor IDs:
 sensor_ids = client.get_sensor_ids()
@@ -138,7 +138,7 @@ Interact with sensors on your local network using the `LocalSensor`.
 
 Note that a local sensor only serves its own state and raw waveforms.
 Measurements, data products and StationXML metadata are computed by the
-backend, so query those through `QSCloudClient`.
+backend, so query those through `SQCloudClient`.
 
 ### Streaming Data
 

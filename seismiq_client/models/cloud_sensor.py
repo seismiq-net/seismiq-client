@@ -30,13 +30,13 @@ from seismiq_client.types import StationDetailLevel
 from seismiq_client.util import assure_output_path, handle_response
 
 if TYPE_CHECKING:
-    from seismiq_client import QSCloudClient
+    from seismiq_client import SQCloudClient
 
 
 class CloudSensor(SensorState):
     """A base schema for other schemas to derive from."""
 
-    _client: QSCloudClient
+    _client: SQCloudClient
     _api_base_url: str
     _fdsn_base_url: str
 
@@ -50,7 +50,7 @@ class CloudSensor(SensorState):
         self: CloudSensor,
         api_base_url: str,
         fdsn_base_url: str,
-        client: QSCloudClient,
+        client: SQCloudClient,
         **data: dict,
     ) -> None:
         """Create an instance of the class."""
@@ -71,7 +71,7 @@ class CloudSensor(SensorState):
     ) -> dict:
         """Request data products of the sensor."""
         logging.debug(
-            "QSCloudClient requesting data product %s for sensor %s.",
+            "SQCloudClient requesting data product %s for sensor %s.",
             data_product_name,
             self.uid,
         )
@@ -145,7 +145,7 @@ class CloudSensor(SensorState):
         self: CloudSensor, query: MeasurementQueryFull
     ) -> MeasurementResult:
         """Request measurements of the sensor."""
-        logging.debug("QSCloudClient requesting measurement for sensor %s.", self.uid)
+        logging.debug("SQCloudClient requesting measurement for sensor %s.", self.uid)
         response = requests.post(
             url=f"{self._api_base_url}/sensors/{self.uid}/measurements",
             headers=self._headers,
@@ -245,7 +245,7 @@ class CloudSensor(SensorState):
         location_to_store: Path | str = None,
     ) -> Path | None:
         """Request FDSN waveform dat of the sensor."""
-        logging.debug("QSCloudClient requesting waveform data for sensor %s.", self.uid)
+        logging.debug("SQCloudClient requesting waveform data for sensor %s.", self.uid)
 
         location_to_store = assure_output_path(location_to_store)
 
@@ -284,7 +284,7 @@ class CloudSensor(SensorState):
         location_to_store: Path | str = None,
     ) -> Path:
         """Request FDSN StationXML metadata of the sensor."""
-        logging.debug("QSCloudClient requesting stationxml for sensor %s.", self.uid)
+        logging.debug("SQCloudClient requesting stationxml for sensor %s.", self.uid)
 
         location_to_store = assure_output_path(location_to_store)
 

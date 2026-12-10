@@ -8,6 +8,10 @@
 This is the client for the [SeismiQ](https://seismiq.net/) sensor services.
 
 You can find the documentation [here](https://seismiq-net.github.io/seismiq-client/).
+Its [examples](https://seismiq-net.github.io/seismiq-client/examples/index.html)
+plot waveforms in displacement, PPSDs, H/V spectral ratios, noise
+autocorrelations, ground motion intensities, and the GNSS and timing quality of a
+sensor.
 
 ## Installation
 

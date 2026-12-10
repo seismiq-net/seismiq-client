@@ -120,3 +120,9 @@ stream: Stream = obspy.read(file_path)
 for trace in stream.traces:
     print(trace.stats)
 ```
+
+## More examples
+
+The {doc}`examples <../examples/index>` plot waveforms in displacement, PPSDs,
+H/V spectral ratios, noise autocorrelations, ground motion intensities, and the
+GNSS and timing quality of a sensor.

@@ -33,15 +33,15 @@ from quakesaver_client.types import StationDetailLevel
 # Everything derived from them is computed by the backend.
 _NO_MEASUREMENTS = (
     "Local sensors do not serve measurements. "
-    "Use QSCloudClient to query them from the QuakeSaver backend."
+    "Use QSCloudClient to query them from the SeismiQ backend."
 )
 _NO_DATA_PRODUCTS = (
     "Local sensors do not serve data products. "
-    "Use QSCloudClient to query them from the QuakeSaver backend."
+    "Use QSCloudClient to query them from the SeismiQ backend."
 )
 _NO_STATIONXML = (
     "Local sensors do not serve StationXML metadata. "
-    "Use QSCloudClient to download it from the QuakeSaver backend."
+    "Use QSCloudClient to download it from the SeismiQ backend."
 )
 
 

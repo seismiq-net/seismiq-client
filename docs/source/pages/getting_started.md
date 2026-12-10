@@ -2,7 +2,7 @@
 
 ### Setting up the client
 
-`EMAIL` and `PASSWORD` correspond to the credentials you use to log in at [https://network.quakesaver.net](https://network.quakesaver.net).
+`EMAIL` and `PASSWORD` correspond to the credentials you use to log in at [https://network.seismiq.net](https://network.seismiq.net).
 
 ```python
 from quakesaver_client import QSCloudClient
@@ -15,7 +15,7 @@ client = QSCloudClient(email=EMAIL, password=PASSWORD)
 
 ### Full example script
 
-Authenticate against the quakesaver server and download raw, as well as processed data.
+Authenticate against the SeismiQ server and download raw, as well as processed data.
 
 Please note, that for security reasons each login session is only valid for 15 minutes. The client renews the session automatically when it expires, so long-running scripts keep working; it re-authenticates with the credentials you passed in.
 

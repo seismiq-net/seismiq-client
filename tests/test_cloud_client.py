@@ -1,4 +1,4 @@
-"""Tests for the QuakeSaver client."""
+"""Tests for the SeismiQ client."""
 
 import logging
 import os

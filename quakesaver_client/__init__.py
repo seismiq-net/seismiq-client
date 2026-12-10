@@ -1,4 +1,4 @@
-"""Package containing a client for the QuakeSaver application."""
+"""Package containing a client for the SeismiQ application."""
 
 from __future__ import annotations
 
@@ -98,7 +98,7 @@ class QSCloudClient:
         self: QSCloudClient,
         email: str,
         password: str,
-        base_domain: str | None = "network.quakesaver.net",
+        base_domain: str | None = "network.seismiq.net",
     ) -> None:
         """Create an instance of the class.
 

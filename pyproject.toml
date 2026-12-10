@@ -2,7 +2,7 @@
 name = "quakesaver-client"
 version = "0.0.0"
 description = "Client library for interacting with the seismiq sensor fleet."
-authors = [{ name = "seismiq", email = "info@quakesaver.net" }]
+authors = [{ name = "SeismiQ", email = "info@seismiq.net" }]
 requires-python = ">=3.10"
 readme = "README.md"
 license = "BSD-3-Clause"
@@ -16,9 +16,9 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://quakesaver.net/"
-Repository = "https://github.com/QuakeSaver/quakesaver-client"
-Documentation = "https://quakesaver.github.io/quakesaver-client/"
+Homepage = "https://seismiq.net/"
+Repository = "https://github.com/seismiq-net/seismiq-client"
+Documentation = "https://seismiq-net.github.io/seismiq-client/"
 
 [project.scripts]
 qs-client = "quakesaver_client.cli:cli"

@@ -9,6 +9,50 @@ This is the client for the [SeismiQ](https://seismiq.net/) sensor services.
 
 You can find the documentation [here](https://seismiq-net.github.io/seismiq-client/).
 
+## Installation
+
+The client needs Python 3.10 or newer. Install it with
+[uv](https://docs.astral.sh/uv/getting-started/installation/).
+
+Add it to your uv project:
+
+```shell
+uv add seismiq-client
+```
+
+Or install it into a virtual environment without a project:
+
+```shell
+uv venv
+uv pip install seismiq-client
+```
+
+To run one of the example scripts below without setting anything up:
+
+```shell
+uv run --with seismiq-client example.py
+```
+
+The package also has a command-line tool, `sq-client`, which finds sensors on
+your local network. To install it on its own:
+
+```shell
+uv tool install seismiq-client
+sq-client detect
+```
+
+To get the latest development version, install from GitHub instead:
+
+```shell
+uv add git+https://github.com/seismiq-net/seismiq-client
+```
+
+The package used to be called `quakesaver-client`. Versions up to 1.2.0 are
+still on PyPI under that name. When you switch, change the imports from
+`quakesaver_client` to `seismiq_client` and `QSCloudClient` to
+`SQCloudClient`. The command-line tool is now `sq-client` instead of
+`qs-client`.
+
 ## Getting Started
 
 ### Setting up the client
@@ -180,3 +224,34 @@ print(file_path)
 st = sensor.get_waveforms_obspy(start_time, end_time)
 st.plot()
 ```
+
+## Development
+
+You need [uv](https://docs.astral.sh/uv/getting-started/installation/) and
+[just](https://just.systems/man/en/packages.html).
+
+```shell
+git clone https://github.com/seismiq-net/seismiq-client
+cd seismiq-client
+just install
+```
+
+`just install` creates `.venv` with the locked dependencies and installs the
+pre-commit hooks. `just` lists all recipes:
+
+| Recipe                 | What it does                                      |
+| ---------------------- | ------------------------------------------------- |
+| `just test`            | Run the tests; extra arguments go to pytest       |
+| `just lint`            | Run all pre-commit hooks on all files             |
+| `just format`          | Format the code and apply ruff's fixes            |
+| `just docs`            | Build the HTML docs into `docs/build/html`        |
+| `just build`           | Build the sdist and the wheel into `dist/`        |
+| `just generate_models` | Regenerate the pydantic models from the schemas   |
+
+The cloud tests run against a live backend and need the environment variables
+`TEST_CLIENT_EMAIL`, `TEST_CLIENT_PASSWORD` and `TEST_CLIENT_DOMAIN`. The
+local tests run only with `just test --runlocal` and need a sensor on
+`localhost:5533`.
+
+Releases take their version from the git tag: pushing a tag such as `v1.3.0`
+builds `1.3.0` and publishes it to PyPI.

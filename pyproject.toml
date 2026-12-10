@@ -3,7 +3,7 @@ name = "seismiq-client"
 dynamic = ["version"]
 description = "Client library for interacting with the seismiq sensor fleet."
 authors = [{ name = "SeismiQ", email = "info@seismiq.net" }]
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 readme = "README.md"
 license = "BSD-3-Clause"
 dependencies = [
@@ -75,7 +75,7 @@ exclude = [
     "tests/conftest.py",
 ]
 line-length = 88
-target-version = "py310"
+target-version = "py311"
 
 [tool.ruff.lint]
 select = [

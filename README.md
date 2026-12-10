@@ -11,7 +11,7 @@ You can find the documentation [here](https://seismiq-net.github.io/seismiq-clie
 
 ## Installation
 
-The client needs Python 3.10 or newer. Install it with
+The client needs Python 3.11 or newer. Install it with
 [uv](https://docs.astral.sh/uv/getting-started/installation/).
 
 Add it to your uv project:

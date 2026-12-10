@@ -1,47 +1,93 @@
 name: Deploy PyPI package
 
+# Publishes with PyPI trusted publishing
+# (https://docs.pypi.org/trusted-publishers/). PyPI trusts this workflow file
+# of this repository, running in the `pypi` environment, and exchanges
+# GitHub's OIDC token for a short-lived upload token. There is no PyPI token in
+# the repository. Renaming this file or the environment breaks publishing until
+# the publisher on PyPI is changed to match.
+#
+# What this workflow builds is what lands on PyPI, so the actions are pinned to
+# commit SHAs: a moved tag cannot change them. Update a pin together with the
+# version in its comment.
+
 on:
   # `create` fires for every new branch and ignores the `tags` filter, so this
   # workflow used to attempt a real PyPI upload on every branch push. `push`
   # with a tag filter is the trigger that actually restricts this to releases.
   push:
     tags:
-      - "*.*.*"
+      - "v*"
 
+  # Run on a branch, this only builds the package. Run on a tag, it publishes.
   workflow_dispatch:
 
-permissions:
-  contents: write
+permissions: {}
 
 concurrency:
   group: "pypi"
-  cancel-in-progress: true
+  # A cancelled upload can leave a release with only some of its files on PyPI.
+  cancel-in-progress: false
 
 jobs:
-  deploy:
-    environment:
-      name: pypi
+  build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - name: Checkout
-        uses: actions/checkout@v3
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # hatch-vcs derives the version from the git tags. The default
           # shallow clone has no tags and would build 0.1.devN instead.
           fetch-depth: 0
-      - name: Set up Python
-        uses: actions/setup-python@v4
+          persist-credentials: false
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          python-version: "3.11"
-      - name: Install the latest version of uv
-        uses: astral-sh/setup-uv@v6
+          # A release build must not restore a cache that other runs wrote.
+          enable-cache: false
       - name: Install just
-        uses: extractions/setup-just@v4
-      - name: Install dependencies
-        run: just install_dependencies
+        uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4.0.0
+        with:
+          just-version: "1.56.0"
       - name: Build the package
         run: just build
-      - name: Publish package
-        env:
-          PYPI_TOKEN: ${{ secrets.PYPI_TOKEN }}
-        run: uv publish -u "__token__" -p "$PYPI_TOKEN"
+      # A version on PyPI cannot be replaced, so stop if hatch-vcs derived
+      # anything else than the tag. Tags must be normalized PEP 440 versions:
+      # v2.0.0rc1, not v2.0.0-rc.1.
+      - name: Check that the version is the tag's
+        if: github.ref_type == 'tag'
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          ls "dist/seismiq_client-${version}.tar.gz" \
+             "dist/seismiq_client-${version}-py3-none-any.whl"
+      - name: Upload the distributions
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  publish:
+    # The build runs the project's code and its build dependencies. Only this
+    # job can get an upload token, and it runs nothing but the publish action.
+    needs: build
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/seismiq-client/
+    permissions:
+      # Lets the job request the OIDC token that PyPI exchanges for the
+      # upload token.
+      id-token: write
+    steps:
+      - name: Download the distributions
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist/
+      # Also creates and uploads attestations, which PyPI shows as provenance.
+      - name: Publish to PyPI
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3

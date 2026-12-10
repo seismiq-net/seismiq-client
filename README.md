@@ -254,4 +254,6 @@ local tests run only with `just test --runlocal` and need a sensor on
 `localhost:5533`.
 
 Releases take their version from the git tag: pushing a tag such as `v1.3.0`
-builds `1.3.0` and publishes it to PyPI.
+builds `1.3.0` and publishes it to PyPI. The upload uses
+[trusted publishing](https://docs.pypi.org/trusted-publishers/), so there is
+no PyPI token to manage.

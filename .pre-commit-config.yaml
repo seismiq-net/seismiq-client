@@ -2,6 +2,13 @@
 # See https://pre-commit.com/hooks.html for more hooks
 # Run these with `prek run --all-files` (see the `lint` target in the Makefile).
 repos:
+  # Secrets: scans the staged diff, so only lines you add are checked. CI scans
+  # every commit of a push or PR instead (.github/workflows/gitleaks.yml).
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks
+
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
     hooks:

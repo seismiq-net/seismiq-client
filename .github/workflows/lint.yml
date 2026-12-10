@@ -28,4 +28,8 @@ jobs:
       - name: Install dependencies
         run: make install
       - name: Lint Code
+        env:
+          # The hook scans the staged diff, empty here. gitleaks.yml scans the
+          # pushed commits instead.
+          SKIP: gitleaks
         run: make lint

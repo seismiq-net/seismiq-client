@@ -1,6 +1,7 @@
 """local sensor tests."""
 
 import datetime
+import os
 from typing import Callable
 
 import numpy as np
@@ -12,7 +13,10 @@ from seismiq_client import LocalSensor
 @pytest.fixture()
 def local_test_sensor() -> LocalSensor:
     """Get a local sensor for testing."""
-    return LocalSensor.connect("localhost:5533")
+    return LocalSensor.connect(
+        os.environ.get("QS_SENSOR_URL", "http://localhost:5533"),
+        password=os.environ.get("QS_SENSOR_PASSWORD", "virtual"),
+    )
 
 
 SCALE_FACTOR: dict[int, float] = {2: 3.9e-6, 4: 7.8e-6, 8: 15.6e-6}

@@ -6,6 +6,7 @@ from typing import Optional, Tuple
 
 import click
 
+from seismiq_client.errors import WrongAuthenticationError
 from seismiq_client.sensor_actor import SensorActor
 
 logger = logging.getLogger("seismiq_client")
@@ -29,18 +30,27 @@ def click_coro(f):
     return wrapper
 
 
-async def probe_sensor(host) -> Optional[Tuple[str, IPv4Address]]:
+async def probe_sensor(
+    host, password: Optional[str]
+) -> Optional[Tuple[str, IPv4Address]]:
     logger.debug(f"probing {host}")
-    sensor = SensorActor(host)
+    sensor = SensorActor(host, password=password)
     alive = await sensor.is_alive()
-    if alive:
-        state = await sensor.get_state()
-        uid = state["uid"]
-        version = state["software_version"]
-        logger.info(f"Sensor {uid}@{host} (version {version}) is alive")
-        return uid, host
-    else:
+    if not alive:
         logger.debug("No running sensor software found on %s", host)
+        return None
+    if password is None:
+        logger.info(f"Sensor at {host} is alive, pass --password to read its UID")
+        return "", host
+    try:
+        state = await sensor.get_state()
+    except WrongAuthenticationError:
+        logger.info(f"Sensor at {host} is alive, but the password is wrong")
+        return "", host
+    uid = state["uid"]
+    version = state["software_version"]
+    logger.info(f"Sensor {uid}@{host} (version {version}) is alive")
+    return uid, host
 
 
 def local_address() -> str:
@@ -56,13 +66,20 @@ def local_address() -> str:
 
 @cli.command()
 @click.argument("hosts", default=local_address, required=False, type=str)
+@click.option(
+    "--password",
+    envvar="QS_SENSOR_PASSWORD",
+    default=None,
+    help="Sensor password, to read the UID and version of the found sensors.",
+)
 @click_coro
-async def detect(hosts: Optional[str]) -> None:
+async def detect(hosts: Optional[str], password: Optional[str]) -> None:
     """Detect QuakeSaver sensors.
 
     Args:
         hosts: IP range to scan for sensors in CIDR notation.
         Defaults to local ip range.
+        password: Sensor password, the sensor UID unless it was changed.
     """
     logger.info(f"detecting hosts at {hosts}")
 
@@ -70,7 +87,7 @@ async def detect(hosts: Optional[str]) -> None:
 
     logger.info(f"scanning {hosts.num_addresses} hosts")
 
-    sensors = await asyncio.gather(*[probe_sensor(host) for host in hosts])
+    sensors = await asyncio.gather(*[probe_sensor(host, password) for host in hosts])
     sensors = [sensor for sensor in sensors if sensor]
     logger.info(f"found {len(sensors)} sensors")
     if len(sensors) >= 1:

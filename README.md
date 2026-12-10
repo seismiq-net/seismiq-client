@@ -195,6 +195,11 @@ Note that a local sensor only serves its own state and raw waveforms.
 Measurements, data products and StationXML metadata are computed by the
 backend, so query those through `SQCloudClient`.
 
+The sensor API is password protected. The password is the sensor UID until it
+is changed in the sensor web interface. `LocalSensor` connects through the HTTPS
+interface of the sensor. Sensors use a self-signed certificate, so certificate
+verification is off unless you pass `verify=` a CA bundle.
+
 ### Streaming Data
 
 ```python
@@ -203,7 +208,7 @@ from seismiq_client import LocalSensor
 
 
 async def run():
-    sensor = LocalSensor.connect("qssensor.local")
+    sensor = LocalSensor.connect("qssensor.local", password="<sensor password>")
     stream = sensor.get_waveform_stream()
     async for chunk in stream.start():
         print(chunk)
@@ -222,7 +227,7 @@ from pathlib import Path
 
 from seismiq_client import LocalSensor
 
-sensor = LocalSensor.connect("qssensor.local")
+sensor = LocalSensor.connect("qssensor.local", password="<sensor password>")
 
 end_time = datetime.now(tz=timezone.utc)
 start_time = end_time - timedelta(minutes=10)

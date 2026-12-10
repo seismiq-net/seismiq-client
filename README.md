@@ -1,9 +1,9 @@
 # SeismiQ Client
 
-[![PyPI](https://img.shields.io/pypi/v/seismiq-client)](https://pypi.org/project/seismiq-client)
-![PyPI - Python Version](https://img.shields.io/pypi/pyversions/seismiq-client)
+[![PyPI](https://img.shields.io/pypi/v/seismiq-client)](https://pypi.org/project/seismiq-client/)
+[![Python](https://img.shields.io/python/required-version-toml?tomlFilePath=https://raw.githubusercontent.com/seismiq-net/seismiq-client/main/pyproject.toml)](https://pypi.org/project/seismiq-client/)
 [![Test](https://github.com/seismiq-net/seismiq-client/actions/workflows/test.yml/badge.svg)](https://github.com/seismiq-net/seismiq-client/actions/workflows/test.yml)
-<a href="https://github.com/astral-sh/ruff"><img alt="Code style: ruff" src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json"></a>
+[![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 
 This is the client for the [SeismiQ](https://seismiq.net/) sensor services.
 

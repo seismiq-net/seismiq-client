@@ -2,12 +2,16 @@
 
 import logging
 import os
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import PosixPath
 
 import pytest
 
 from seismiq_client import CloudSensor, SQCloudClient
+from seismiq_client.models.data_product_query import (
+    DataProductQuery,
+    PPSDSpectrumQueryResult,
+)
 from seismiq_client.models.measurement import (
     InfluxAggregator,
     MeasurementQuery,
@@ -56,7 +60,9 @@ def test_sensor_first_seen(sensor: CloudSensor) -> None:
 @pytest.mark.parametrize(
     "query_method",
     [
+        "get_peak_ground_acceleration",
         "get_peak_horizontal_acceleration",
+        "get_peak_ground_velocity",
         "get_jma_intensity",
         "get_rms_amplitude",
         "get_spectral_intensity",
@@ -76,6 +82,30 @@ def test_data_products(sensor: CloudSensor, aggregator: str, query_method: str) 
     method = getattr(sensor, query_method)
     result = method(query)
     assert isinstance(result, MeasurementResult)
+
+
+def test_measurement_by_name(sensor: CloudSensor) -> None:
+    """Test reading a measurement that has no method of its own."""
+    end_time = datetime.now(timezone.utc)
+    start_time = end_time - timedelta(minutes=10)
+
+    query = MeasurementQuery(start_time=start_time, end_time=end_time)
+    result = sensor.get_measurement("gpsd_stats", "satellites_used", query)
+    assert isinstance(result, MeasurementResult)
+    assert result.query.measurement == "gpsd_stats"
+    assert result.query.field == "satellites_used"
+
+
+def test_ppsd_spectra(sensor: CloudSensor) -> None:
+    """Test reading the PPSD data products."""
+    end_time = datetime.now(timezone.utc)
+    start_time = end_time - timedelta(hours=6)
+
+    query = DataProductQuery(start_time=start_time, end_time=end_time, limit=3)
+    result = sensor.get_ppsd_spectra(query)
+    assert isinstance(result, PPSDSpectrumQueryResult)
+    for spectrum in result.data_products:
+        assert len(spectrum.periods) == len(spectrum.ppsd)
 
 
 def test_waveforms(sensor: CloudSensor) -> None:

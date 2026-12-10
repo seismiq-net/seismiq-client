@@ -5,8 +5,13 @@ pkg := "seismiq_client"
 
 # datamodel-code-generator itself needs pydantic v2, while this package targets
 # pydantic v1, so it runs in an isolated environment via uvx. The generated
-# models stay on pydantic v1 through --output-model-type.
-codegen := "uvx --from 'datamodel-code-generator>=0.73,<1' datamodel-codegen --input-file-type jsonschema --output-model-type pydantic.BaseModel"
+# models stay on pydantic v1 through --output-model-type pydantic.BaseModel.
+#
+# 0.54.1 is the last release that can write pydantic v1 models; 0.55 dropped
+# them. It has published advisories (code injection, file reads, SSRF), but all
+# of them need an attacker-controlled schema. Only run it on the schemas in
+# pydantic_schemas/, which come from our own models.
+codegen := "uvx --from 'datamodel-code-generator==0.54.1' datamodel-codegen --input-file-type jsonschema --output-model-type pydantic.BaseModel --target-python-version 3.10"
 
 [private]
 default:
@@ -60,3 +65,4 @@ generate_models:
     rm -f pydantic_schemas/sensor_actions.schema.json pydantic_schemas/sensor_configs.schema.json
     {{ codegen }} --input pydantic_schemas/data_products.schema.json --output {{ pkg }}/models/data_products.py
     {{ codegen }} --input pydantic_schemas/sensor_state.schema.json --output {{ pkg }}/models/sensor_state.py
+    uv run ruff format {{ pkg }}/models/data_products.py {{ pkg }}/models/sensor_state.py
